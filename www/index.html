@@ -1,0 +1,1704 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>SchoolOnce: Family Organizer</title>
+<style>
+:root{
+  --bg:#0b1017; --surface:#111927; --surface-1:#16202f; --surface-2:#1b2839; --surface-3:#22334a;
+  --on-surface:#e6eef7; --on-variant:#9db0c5; --outline:#2c3e55;
+  --primary:#f5a524; --primary-ink:#2a1500; --primary-dim:rgba(245,165,36,.14);
+  --accent-grad:linear-gradient(135deg,#f59e0b,#f5a524 55%,#fbbf24);
+  --success:#34d399; --warning:#fbbf24;
+  --danger:#f87171; --danger-dim:rgba(248,113,113,.13); --danger-solid:#d13438; --danger-solid-ink:#ffffff;
+  --scrim:rgba(3,7,12,.62);
+  --sp-1:4px; --sp-2:8px; --sp-3:12px; --sp-4:16px; --sp-5:20px; --sp-6:24px; --sp-8:32px;
+  --page-pad:var(--sp-4); --tap-min:44px;
+  --r-xs:4px; --r-sm:8px; --r-md:12px; --r-lg:16px; --r-xl:20px; --r-2xl:28px; --r-full:999px;
+  --el-1:0 1px 2px rgba(0,0,0,.35),0 1px 6px rgba(0,0,0,.22);
+  --el-2:0 4px 10px rgba(0,0,0,.38),0 2px 4px rgba(0,0,0,.25);
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
+  --fs-display:28px; --lh-display:34px; --fs-title:20px; --lh-title:26px;
+  --fs-heading:16px; --lh-heading:22px; --fs-body:15px; --lh-body:21px;
+  --fs-label:13px; --lh-label:18px; --fs-caption:12px; --lh-caption:16px;
+  --dur-1:90ms; --dur-2:160ms; --dur-3:240ms;
+  --ease-standard:cubic-bezier(0.2,0,0,1); --ease-spring:cubic-bezier(0.34,1.35,0.44,1);
+  --nav-h:64px; --sat:0px; --sab:0px;
+}
+[data-theme="light"]{
+  --bg:#f7f4ee; --surface:#ffffff; --surface-1:#f3efe6; --surface-2:#ece7da; --surface-3:#ddd5c2;
+  --on-surface:#241a05; --on-variant:#6b5d43; --outline:#d8cfb8;
+  --primary:#b45309; --primary-ink:#ffffff; --primary-dim:rgba(180,83,9,.12);
+  --scrim:rgba(36,26,5,.45);
+  --el-1:0 1px 2px rgba(36,26,5,.08),0 1px 6px rgba(36,26,5,.06);
+  --el-2:0 4px 10px rgba(36,26,5,.1),0 2px 4px rgba(36,26,5,.07);
+}
+*{box-sizing:border-box; margin:0; padding:0}
+html{scrollbar-color:var(--surface-3) var(--bg)}
+body{background:var(--bg); color:var(--on-surface); font-family:var(--font);
+  font-size:var(--fs-body); line-height:var(--lh-body); -webkit-tap-highlight-color:transparent;
+  padding-bottom:calc(var(--nav-h) + var(--sab) + 12px)}
+button{font-family:inherit; cursor:pointer}
+input,select,textarea{font-family:inherit}
+.view{display:none; padding:calc(var(--sat) + 14px) var(--page-pad) 8px; max-width:640px; margin:0 auto}
+.view.on{display:block; animation:vin var(--dur-3) var(--ease-standard)}
+@keyframes vin{from{opacity:0; transform:translateY(6px)} to{opacity:1; transform:none}}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation-duration:.001s !important; transition-duration:.001s !important}
+}
+.brand{display:flex; align-items:center; gap:12px; margin:6px 0 4px}
+.mark{width:52px; height:52px; flex:0 0 52px}
+.brand h1{font-size:24px; line-height:30px; font-weight:700; letter-spacing:.2px}
+.brand .sub{color:var(--on-variant); font-size:var(--fs-label); line-height:var(--lh-label)}
+.hero{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-2xl);
+  padding:22px 20px; margin:14px 0; box-shadow:var(--el-2); position:relative; overflow:hidden}
+.hero::before{content:""; position:absolute; inset:-40% -20% auto auto; width:280px; height:280px;
+  border-radius:50%; background:radial-gradient(circle, rgba(245,165,36,.20), transparent 65%)}
+.hero h2{font-size:var(--fs-display); line-height:var(--lh-display); font-weight:700; margin-bottom:8px; position:relative}
+.hero p{color:var(--on-variant); position:relative}
+.card{background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:16px; margin:12px 0; box-shadow:var(--el-1)}
+.card h3{font-size:var(--fs-heading); line-height:var(--lh-heading); margin-bottom:6px}
+.card p{color:var(--on-variant)}
+.card p + p{margin-top:8px}
+.sec{font-size:var(--fs-label); font-weight:700; letter-spacing:.12em; text-transform:uppercase;
+  color:var(--on-variant); margin:22px 0 8px}
+.btn{display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:var(--tap-min);
+  padding:10px 18px; border-radius:var(--r-full); border:1px solid var(--outline);
+  background:var(--surface-2); color:var(--on-surface); font-size:var(--fs-body); font-weight:600;
+  transition:transform var(--dur-1) var(--ease-standard), background var(--dur-2)}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:var(--accent-grad); color:var(--primary-ink); border-color:transparent}
+.btn.block{display:flex; width:100%}
+.btn.danger{background:var(--danger-dim); color:var(--danger); border-color:transparent}
+.btn:disabled{opacity:.45; cursor:default}
+.btn.sm{min-height:38px; padding:6px 14px; font-size:var(--fs-label)}
+.chiprow{display:flex; flex-wrap:wrap; gap:8px; margin:8px 0}
+.chip{min-height:40px; padding:8px 14px; border-radius:var(--r-full); border:1px solid var(--outline);
+  background:var(--surface-1); color:var(--on-surface); font-size:var(--fs-label); font-weight:600}
+.chip.sel{background:var(--primary-dim); border-color:var(--primary); color:var(--primary)}
+.protag{font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--warning); color:#231a00;
+  border-radius:var(--r-full); padding:2px 7px; vertical-align:2px; margin-left:6px}
+.freetag{font-size:10px; font-weight:800; letter-spacing:.08em; background:var(--primary-dim); color:var(--primary);
+  border-radius:var(--r-full); padding:2px 7px; vertical-align:2px; margin-left:6px}
+.statgrid{display:flex; gap:10px; margin:12px 0}
+.stat{flex:1; background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:12px 8px; text-align:center; box-shadow:var(--el-1)}
+.stat .n{font-size:22px; font-weight:800}
+.stat .l{font-size:var(--fs-caption); color:var(--on-variant)}
+.banner{background:var(--primary-dim); border:1px solid var(--primary); border-radius:var(--r-lg);
+  padding:12px 14px; margin:12px 0; font-size:var(--fs-label)}
+.banner b{color:var(--primary)}
+/* lists & rows */
+.row{display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left;
+  background:var(--surface); border:1px solid var(--outline); border-radius:var(--r-lg);
+  padding:14px 16px; margin:10px 0; color:var(--on-surface); box-shadow:var(--el-1)}
+.row h4{font-size:var(--fs-heading); line-height:var(--lh-heading)}
+.row .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.row .grow{flex:1; min-width:0}
+.avatar{width:46px; height:46px; flex:0 0 46px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; font-size:19px; font-weight:800; color:#10131a}
+.badge{font-size:var(--fs-caption); font-weight:700; border-radius:var(--r-full); padding:2px 9px;
+  background:var(--surface-2); color:var(--on-variant); white-space:nowrap}
+.badge.hot{background:var(--danger-dim); color:var(--danger)}
+.badge.done{background:rgba(52,211,153,.15); color:var(--success)}
+.badge.warn{background:rgba(251,191,36,.15); color:var(--warning)}
+.empty{border:1.5px dashed var(--outline); border-radius:var(--r-lg); padding:22px 16px; margin:12px 0;
+  text-align:center; color:var(--on-variant)}
+.empty b{color:var(--on-surface); display:block; margin-bottom:4px; font-size:var(--fs-heading)}
+/* checklist */
+.check{display:flex; gap:12px; align-items:flex-start; width:100%; text-align:left; background:none;
+  border:0; border-bottom:1px solid var(--outline); padding:13px 2px; color:var(--on-surface)}
+.check:last-child{border-bottom:0}
+.box{width:26px; height:26px; flex:0 0 26px; border-radius:var(--r-sm); border:2px solid var(--outline);
+  display:flex; align-items:center; justify-content:center; color:transparent; font-size:16px; font-weight:900}
+.check.done .box{background:var(--success); border-color:var(--success); color:#06231a}
+.check.done .txt{color:var(--on-variant); text-decoration:line-through}
+/* forms */
+.field{margin:12px 0}
+.field label{display:block; font-size:var(--fs-label); font-weight:700; color:var(--on-variant); margin-bottom:6px}
+.field input[type=text],.field input[type=date],.field input[type=time],.field input[type=number],
+.field select,.field textarea{width:100%; min-height:48px; background:var(--surface-2);
+  border:1px solid var(--outline); border-radius:var(--r-md); color:var(--on-surface);
+  font-size:var(--fs-body); padding:10px 12px}
+.field textarea{min-height:76px; resize:vertical}
+.frow{display:flex; gap:10px}
+.frow .field{flex:1}
+.stepper{display:flex; align-items:center; gap:10px}
+.stepper button{width:48px; height:48px; border-radius:50%; border:1px solid var(--outline);
+  background:var(--surface-2); color:var(--on-surface); font-size:22px; font-weight:700}
+.stepper .val{flex:1; text-align:center; font-size:18px; font-weight:700}
+.err{color:var(--danger); font-size:var(--fs-label); min-height:18px; margin:6px 0}
+/* nav */
+.tabbar{position:fixed; left:0; right:0; bottom:0; height:calc(var(--nav-h) + var(--sab));
+  padding-bottom:var(--sab); background:var(--surface); border-top:1px solid var(--outline);
+  display:flex; z-index:50}
+.tabbar button{flex:1; background:none; border:0; color:var(--on-variant); font-size:11px; font-weight:700;
+  display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px}
+.tabbar button svg{width:23px; height:23px}
+.tabbar button.sel{color:var(--primary)}
+.backbar{margin:2px 0 8px}
+.backbtn{display:inline-flex; align-items:center; gap:4px; background:none; border:0; min-height:40px;
+  color:var(--primary); font-size:var(--fs-body); font-weight:700; padding:4px 8px 4px 0}
+.backbtn svg{width:20px; height:20px}
+.barlabels{display:flex; gap:4px; margin-top:2px}
+.barlabels span{flex:1; text-align:center; font-size:10px; color:var(--on-variant)}
+.toggle{display:flex; align-items:center; gap:12px; width:100%; background:none; border:0; color:var(--on-surface);
+  padding:12px 0; text-align:left}
+.toggle .grow{flex:1}
+.toggle .meta{color:var(--on-variant); font-size:var(--fs-label)}
+.sw{width:52px; height:30px; border-radius:var(--r-full); background:var(--surface-3); position:relative; flex:0 0 52px; transition:background var(--dur-2)}
+.sw::after{content:""; position:absolute; top:3px; left:3px; width:24px; height:24px; border-radius:50%;
+  background:var(--on-surface); transition:transform var(--dur-2) var(--ease-spring)}
+.toggle[aria-checked="true"] .sw{background:var(--primary)}
+.toggle[aria-checked="true"] .sw::after{transform:translateX(22px)}
+.status-note{font-size:var(--fs-label); margin:8px 0 0; min-height:18px; color:var(--on-variant)}
+.status-note.err{color:var(--danger)}
+.status-note.ok{color:var(--success)}
+ol.howto{margin:8px 0 0 20px; color:var(--on-variant)}
+ol.howto li{margin:6px 0}
+ol.howto b{color:var(--on-surface)}
+.guide-sec{margin:14px 0}
+.guide-sec h4{font-size:var(--fs-heading); margin-bottom:4px}
+.guide-sec p{color:var(--on-variant)}
+.prog{width:100%; height:6px; border-radius:var(--r-full); background:var(--surface-2); overflow:hidden; margin:10px 0 4px}
+.prog i{display:block; height:100%; width:0%; background:var(--accent-grad); border-radius:var(--r-full)}
+.toast{position:fixed; left:50%; bottom:calc(var(--nav-h) + var(--sab) + 18px); transform:translateX(-50%) translateY(20px);
+  background:var(--surface-3); color:var(--on-surface); padding:11px 18px; border-radius:var(--r-full);
+  font-size:var(--fs-label); font-weight:600; opacity:0; pointer-events:none; transition:all var(--dur-3) var(--ease-standard);
+  z-index:60; box-shadow:var(--el-2); max-width:88vw; text-align:center}
+.toast.show{opacity:1; transform:translateX(-50%)}
+.small{font-size:var(--fs-label); color:var(--on-variant)}
+.center{text-align:center}
+.mt{margin-top:14px}
+.hidden{display:none !important}
+.dayrow{display:flex; flex-wrap:wrap; gap:8px; margin:4px 0 2px}
+.daychip{min-height:44px; padding:8px 0; flex:1; min-width:42px; border-radius:var(--r-full); border:1px solid var(--outline); background:var(--surface-1); color:var(--on-surface); font-size:var(--fs-label); font-weight:700}
+.daychip.sel{background:var(--primary-dim); border-color:var(--primary); color:var(--primary)}
+.notice{border-left:3px solid var(--primary); padding:8px 10px; margin:8px 0; background:var(--surface-1); border-radius:var(--r-sm); color:var(--on-variant); font-size:var(--fs-label)}
+</style>
+</head>
+<body>
+
+<!-- ============ HOME / LANDING + TODAY DASHBOARD ============ -->
+<section class="view" id="v-home">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 108 108" aria-hidden="true"><rect x="30" y="26" width="48" height="58" rx="13" fill="#f5a524"/><path d="M42 26v-6a12 12 0 0 1 24 0v6" fill="none" stroke="#f5a524" stroke-width="7"/><rect x="40" y="48" width="28" height="22" rx="6" fill="#0b1017" opacity=".28"/><circle cx="80" cy="72" r="14" fill="#34d399"/><path d="M73.5 72.5l4.5 4.5 8-9" fill="none" stroke="#06231a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <div><h1>SchoolOnce</h1><div class="sub">Family Organizer — the school year, handled</div></div>
+  </div>
+  <div class="banner hidden" id="demo-banner"><b>Sample family loaded.</b> This is the Smith family demo data so you can see how everything works. Make it yours: edit the children, or tap “Start fresh” in More to clear it and begin with your own family.</div>
+  <div class="hero">
+    <h2>One place for the whole school year.</h2>
+    <p>SchoolOnce keeps your family's school life together: every child's homework, the family calendar, the school-supply list, and the morning and evening routines — on this phone, with no account and no subscription. Open it in the morning and today is right there. The class timetable keeps every course, teacher and room in one weekly view, with reminders on this phone before each class.</p>
+    <div class="chiprow" style="margin-top:14px">
+      <button class="btn primary" id="cta-today">See today</button>
+      <button class="btn" id="cta-guide">How it works</button>
+    </div>
+  </div>
+  <div class="sec">Today</div>
+  <div class="card" id="today-card"></div>
+  <div class="statgrid">
+    <div class="stat"><div class="n" id="hs-children">0</div><div class="l">Children</div></div>
+    <div class="stat"><div class="n" id="hs-open">0</div><div class="l">Homework open</div></div>
+    <div class="stat"><div class="n" id="hs-buy">0</div><div class="l">Supplies to buy</div></div>
+  </div>
+  <div class="card">
+    <h3>What SchoolOnce does, in plain words</h3>
+    <p>You add your children once — name, grade, school. Then everything school-related has a home: homework assignments with due dates and progress, family events like quizzes, practices and parent-teacher conferences, the running list of school supplies and what you still need to buy, and the daily routines (the morning backpack check, the evening wind-down) as checklists your family can tick off together.</p>
+    <p>The Home tab is the dashboard: what is happening today, what homework is due or overdue, and today's routine checklists. Insights point out patterns a busy parent would miss — the supply the family keeps forgetting, the weekday that always runs slow. Starter templates give you ready-made supply lists, assignment bundles and routines you can drop in and adjust. The timetable holds each child's classes — course, teacher, room, the weekdays and period, and the term dates — and works out the next meeting on its own.</p>
+    <p>Everything lives on this phone. SchoolOnce holds no internet permission, has no account and no cloud — your family's information cannot leave the device except in a backup file you choose to export.</p>
+  </div>
+  <div class="card">
+    <h3>Free vs Pro — the honest split</h3>
+    <p><b>Free, forever:</b> one family with up to two children, the full homework tracker, the full events calendar, and the complete supplies list with check-off. The everyday tracking is never paywalled and never limited.</p>
+    <p><b>Pro — $0.99, once:</b> unlimited children, family rituals with checklists and streaks, insights, the starter-template library, and backup/restore of everything as a file you own. One payment, yours for good — no subscription, no trial, no account.</p>
+    <button class="btn mt" id="cta-pro">See Pro</button>
+  </div>
+  <div class="card">
+    <h3>How to use SchoolOnce</h3>
+    <ol class="howto">
+      <li><b>Add your children</b> in the Children tab — name, grade, school, and a colour for each.</li>
+      <li><b>Log homework</b> in the Homework tab as it is assigned: subject, due date, roughly how long it should take.</li>
+      <li><b>Put events on the Calendar tab</b> — quizzes, practices, conferences — so the whole family sees the week coming.</li>
+      <li><b>Keep the Supplies tab current:</b> tick items off as you buy them and the “still to buy” count stays honest.</li>
+      <li><b>Run the morning and evening routines</b> from Home or the Rituals list (Pro) and watch the streaks build.</li>
+      <li><b>Add the class timetable</b> from the Calendar tab: each course with its teacher, room, weekdays and term dates, and SchoolOnce reminds you on this phone before class.</li>
+      <li><b>Check Home each morning:</b> today's events, due homework and routine checklists are waiting at the top.</li>
+    </ol>
+  </div>
+  <p class="small center mt">SchoolOnce v1.1.0 · Mergify Studios · Works fully offline</p>
+</section>
+
+<!-- ============ CHILDREN ============ -->
+<section class="view" id="v-children">
+  <h2 style="font-size:var(--fs-title)">Children</h2>
+  <p class="small" id="children-sub"></p>
+  <div id="children-list"></div>
+  <button class="btn primary block mt" id="btn-add-child">+ Add a child</button>
+</section>
+
+<!-- ============ CHILD DETAIL ============ -->
+<section class="view" id="v-child">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Children</span></button></div>
+  <div id="child-detail"></div>
+</section>
+
+<!-- ============ CHILD EDITOR ============ -->
+<section class="view" id="v-childedit">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="ce-title">Add a child</h2>
+  <div class="field"><label for="ce-name">Name *</label><input type="text" id="ce-name" placeholder="e.g. Emma"></div>
+  <div class="frow">
+    <div class="field"><label for="ce-grade">Grade *</label><select id="ce-grade"></select></div>
+    <div class="field"><label for="ce-color">Colour</label><select id="ce-color">
+      <option value="blue">Blue</option><option value="green">Green</option><option value="purple">Purple</option>
+      <option value="pink">Pink</option><option value="orange">Orange</option><option value="red">Red</option></select></div>
+  </div>
+  <div class="field"><label for="ce-school">School</label><input type="text" id="ce-school" placeholder="e.g. Lincoln Elementary"></div>
+  <div class="frow">
+    <div class="field"><label for="ce-birth">Birthdate</label><input type="date" id="ce-birth"></div>
+    <div class="field"><label for="ce-learn">Learning style</label><select id="ce-learn">
+      <option value="unknown">Not sure yet</option><option value="visual">Visual</option><option value="auditory">Auditory</option>
+      <option value="kinesthetic">Hands-on</option><option value="reading/writing">Reading / writing</option></select></div>
+  </div>
+  <div class="field"><label for="ce-study">Best study time</label><select id="ce-study">
+    <option value="">No preference</option><option value="morning">Morning</option>
+    <option value="afternoon">Afternoon</option><option value="evening">Evening</option></select></div>
+  <div class="field"><label for="ce-hard">Tricky subjects (comma separated)</label><input type="text" id="ce-hard" placeholder="e.g. Math, Science"></div>
+  <div class="err" id="ce-err"></div>
+  <button class="btn primary block" id="ce-save">Save child</button>
+  <button class="btn danger block mt hidden" id="ce-delete">Delete this child</button>
+</section>
+
+<!-- ============ HOMEWORK ============ -->
+<section class="view" id="v-homework">
+  <h2 style="font-size:var(--fs-title)">Homework</h2>
+  <p class="small" id="hw-sub"></p>
+  <div class="chiprow" id="hw-filters"></div>
+  <div id="hw-list"></div>
+  <button class="btn primary block mt" id="btn-add-hw">+ Add homework</button>
+</section>
+
+<!-- ============ ASSIGNMENT EDITOR ============ -->
+<section class="view" id="v-assignment">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Homework</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="ae-title">Add homework</h2>
+  <div class="field"><label for="ae-child">Child *</label><select id="ae-child"></select></div>
+  <div class="field"><label for="ae-name">Title *</label><input type="text" id="ae-name" placeholder="e.g. Math Homework — page 42"></div>
+  <div class="frow">
+    <div class="field"><label for="ae-subject">Subject *</label><select id="ae-subject">
+      <option>Math</option><option>Science</option><option>English</option><option>History</option>
+      <option>Art</option><option>Music</option><option>PE</option><option>Other</option></select></div>
+    <div class="field"><label for="ae-due">Due date *</label><input type="date" id="ae-due"></div>
+  </div>
+  <div class="frow">
+    <div class="field"><label for="ae-priority">Priority</label><select id="ae-priority">
+      <option value="low">Low</option><option value="medium">Medium</option><option value="high">High</option></select></div>
+    <div class="field"><label for="ae-status">Status</label><select id="ae-status">
+      <option value="pending">Not started</option><option value="in_progress">In progress</option>
+      <option value="completed">Completed</option></select></div>
+  </div>
+  <div class="field"><label>Progress</label>
+    <div class="stepper"><button id="ae-pct-minus" aria-label="Less">−</button><div class="val" id="ae-pct-val">0%</div><button id="ae-pct-plus" aria-label="More">+</button></div>
+  </div>
+  <div class="field"><label for="ae-est">Estimated minutes</label><input type="number" id="ae-est" min="0" step="5" placeholder="e.g. 45"></div>
+  <div class="field"><label for="ae-desc">Description</label><textarea id="ae-desc" placeholder="What exactly needs doing?"></textarea></div>
+  <div class="field"><label for="ae-notes">Teacher notes</label><textarea id="ae-notes" placeholder="Anything the teacher said about it"></textarea></div>
+  <div class="err" id="ae-err"></div>
+  <button class="btn primary block" id="ae-save">Save homework</button>
+  <button class="btn danger block mt hidden" id="ae-delete">Delete this assignment</button>
+</section>
+
+<!-- ============ CALENDAR ============ -->
+<section class="view" id="v-calendar">
+  <h2 style="font-size:var(--fs-title)">Calendar</h2>
+  <p class="small" id="cal-sub"></p>
+  <div id="cal-list"></div>
+  <button class="btn block mt" id="btn-timetable">Class timetable</button>
+  <button class="btn primary block mt" id="btn-add-event">+ Add an event</button>
+</section>
+
+<!-- ============ EVENT EDITOR ============ -->
+<section class="view" id="v-event">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Calendar</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="ee-title">Add an event</h2>
+  <div class="field"><label for="ee-name">Title *</label><input type="text" id="ee-name" placeholder="e.g. Soccer Practice"></div>
+  <div class="frow">
+    <div class="field"><label for="ee-child">Child</label><select id="ee-child"></select></div>
+    <div class="field"><label for="ee-type">Type</label><select id="ee-type">
+      <option value="class">Class</option><option value="quiz">Quiz / test</option><option value="sport">Sport</option>
+      <option value="meeting">Meeting</option><option value="trip">Trip / outing</option><option value="other">Other</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="field"><label for="ee-date">Date *</label><input type="date" id="ee-date"></div>
+    <div class="field"><label for="ee-remind">Reminder</label><select id="ee-remind">
+      <option value="0">None</option><option value="15">15 min before</option><option value="60">1 hour before</option><option value="1440">1 day before</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="field"><label for="ee-start">Starts</label><input type="time" id="ee-start"></div>
+    <div class="field"><label for="ee-end">Ends</label><input type="time" id="ee-end"></div>
+  </div>
+  <div class="field"><label for="ee-loc">Location</label><input type="text" id="ee-loc" placeholder="e.g. Room 205"></div>
+  <div class="field"><label for="ee-repeat">Repeats</label><select id="ee-repeat">
+    <option value="none">Does not repeat</option><option value="weekly">Every week</option></select></div>
+  <div class="field"><label for="ee-desc">Notes</label><textarea id="ee-desc" placeholder="Anything to remember"></textarea></div>
+  <div class="err" id="ee-err"></div>
+  <button class="btn primary block" id="ee-save">Save event</button>
+  <button class="btn danger block mt hidden" id="ee-delete">Delete this event</button>
+</section>
+
+<!-- ============ MORE ============ -->
+<section class="view" id="v-more">
+  <h2 style="font-size:var(--fs-title)">More</h2>
+  <div class="card">
+    <h3 id="more-family">My Family</h3>
+    <p class="small" id="more-pro-line"></p>
+    <div class="field"><label for="fam-name">Family name</label><input type="text" id="fam-name"></div>
+    <button class="btn sm" id="fam-save">Save family name</button>
+  </div>
+  <button class="row" id="row-timetable"><div class="grow"><h4>Class Timetable</h4><div class="meta" id="more-timetable-meta">Courses, teachers, rooms and class reminders</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-supplies"><div class="grow"><h4>Supplies</h4><div class="meta" id="more-supplies-meta">The school-supply list and what is still to buy</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-rituals"><div class="grow"><h4>Family Rituals<span class="protag">PRO</span></h4><div class="meta">Morning and evening checklists, with streaks</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-insights"><div class="grow"><h4>Insights<span class="protag">PRO</span></h4><div class="meta">Patterns and gentle nudges from your family's data</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-templates"><div class="grow"><h4>Starter Templates<span class="protag">PRO</span></h4><div class="meta">Ready-made lists, bundles and routines to drop in</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-pro"><div class="grow"><h4>SchoolOnce Pro</h4><div class="meta" id="more-pro-state">Free — see what Pro adds</div></div><span aria-hidden="true">›</span></button>
+  <button class="row" id="row-guide"><div class="grow"><h4>Guide</h4><div class="meta">How SchoolOnce works, and the Free vs Pro split</div></div><span aria-hidden="true">›</span></button>
+  <div class="card">
+    <h3>Appearance</h3>
+    <button class="toggle" id="tg-theme" aria-checked="false"><span class="grow">Light theme<span class="meta" style="display:block">Off is the dark theme</span></span><span class="sw"></span></button>
+  </div>
+  <div class="card">
+    <h3>Your data<span class="protag">PRO</span></h3>
+    <p>Export everything as one backup file, or bring a backup back in. Files are plain JSON that you own — nothing is uploaded anywhere.</p>
+    <div class="chiprow">
+      <button class="btn" id="btn-export">Export backup</button>
+      <button class="btn" id="btn-import">Import backup</button>
+      <input type="file" id="file-import" accept="application/json,.json" class="hidden">
+    </div>
+    <p class="status-note" id="backup-status"></p>
+  </div>
+  <div class="card">
+    <h3>Start over</h3>
+    <p>“Start fresh” clears the sample family (or your data) and begins empty. Erase removes everything on this phone.</p>
+    <div class="chiprow">
+      <button class="btn" id="btn-fresh">Start fresh</button>
+      <button class="btn danger" id="btn-erase">Erase everything</button>
+    </div>
+  </div>
+  <p class="small center mt">SchoolOnce v1.1.0 · Mergify Studios · Works fully offline</p>
+</section>
+
+<!-- ============ SUPPLIES ============ -->
+<section class="view" id="v-supplies">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>More</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Supplies</h2>
+  <div class="card" id="sup-progress"></div>
+  <div class="chiprow" id="sup-filters"></div>
+  <div id="sup-list"></div>
+  <button class="btn primary block mt" id="btn-add-supply">+ Add a supply</button>
+</section>
+
+<!-- ============ SUPPLY EDITOR ============ -->
+<section class="view" id="v-supply">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Supplies</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="se-title">Add a supply</h2>
+  <div class="field"><label for="se-name">Item *</label><input type="text" id="se-name" placeholder="e.g. Spiral Notebooks"></div>
+  <div class="frow">
+    <div class="field"><label for="se-cat">Category *</label><select id="se-cat">
+      <option value="notebooks">Notebooks</option><option value="writing">Writing</option><option value="art">Art</option>
+      <option value="technology">Technology</option><option value="clothing">Clothing</option>
+      <option value="backpack">Backpack</option><option value="lunch">Lunch</option><option value="other">Other</option></select></div>
+    <div class="field"><label for="se-child">For</label><select id="se-child"></select></div>
+  </div>
+  <div class="field"><label>How many needed</label>
+    <div class="stepper"><button id="se-need-minus" aria-label="Fewer">−</button><div class="val" id="se-need-val">1</div><button id="se-need-plus" aria-label="More">+</button></div>
+  </div>
+  <div class="field"><label>How many bought</label>
+    <div class="stepper"><button id="se-have-minus" aria-label="Fewer">−</button><div class="val" id="se-have-val">0</div><button id="se-have-plus" aria-label="More">+</button></div>
+  </div>
+  <div class="field"><label for="se-price">Estimated price ($)</label><input type="number" id="se-price" min="0" step="0.01" placeholder="e.g. 8.99"></div>
+  <div class="field"><label for="se-notes">Notes</label><textarea id="se-notes" placeholder="Brand, size, where to find it…"></textarea></div>
+  <div class="err" id="se-err"></div>
+  <button class="btn primary block" id="se-save">Save supply</button>
+  <button class="btn danger block mt hidden" id="se-delete">Delete this item</button>
+</section>
+
+<!-- ============ RITUALS ============ -->
+<section class="view" id="v-rituals">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>More</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Family Rituals</h2>
+  <p class="small">Small routines, done together. Tick every item on a day to keep the streak alive.</p>
+  <div id="rit-list"></div>
+  <button class="btn primary block mt" id="btn-add-ritual">+ Add a ritual</button>
+</section>
+
+<!-- ============ RITUAL DETAIL ============ -->
+<section class="view" id="v-ritual">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Rituals</span></button></div>
+  <div id="ritual-detail"></div>
+</section>
+
+<!-- ============ RITUAL EDITOR ============ -->
+<section class="view" id="v-ritualedit">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="re-title">Add a ritual</h2>
+  <div class="field"><label for="re-name">Name *</label><input type="text" id="re-name" placeholder="e.g. Morning Backpack Check"></div>
+  <div class="field"><label for="re-child">For</label><select id="re-child"></select></div>
+  <div class="frow">
+    <div class="field"><label for="re-freq">Frequency</label><select id="re-freq">
+      <option value="daily">Daily</option><option value="weekdays">Weekdays</option><option value="weekly">Weekly</option></select></div>
+    <div class="field"><label for="re-tod">Time of day</label><select id="re-tod">
+      <option value="morning">Morning</option><option value="afternoon">Afternoon</option>
+      <option value="evening">Evening</option><option value="bedtime">Bedtime</option></select></div>
+  </div>
+  <div class="field"><label for="re-desc">Description</label><textarea id="re-desc" placeholder="Why this routine matters"></textarea></div>
+  <div class="field"><label for="re-items">Checklist items * (one per line)</label><textarea id="re-items" style="min-height:120px" placeholder="Pack backpack&#10;Brush teeth&#10;Read for 15 minutes"></textarea></div>
+  <button class="toggle" id="re-active" aria-checked="true"><span class="grow">Active<span class="meta" style="display:block">Inactive rituals pause their streak</span></span><span class="sw"></span></button>
+  <div class="err" id="re-err"></div>
+  <button class="btn primary block" id="re-save">Save ritual</button>
+  <button class="btn danger block mt hidden" id="re-delete">Delete this ritual</button>
+</section>
+
+<!-- ============ INSIGHTS ============ -->
+<section class="view" id="v-insights">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>More</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Insights</h2>
+  <p class="small">Worked out on this phone from your family's own data — nothing is sent anywhere.</p>
+  <div id="ins-list"></div>
+</section>
+
+<!-- ============ TEMPLATES ============ -->
+<section class="view" id="v-templates">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>More</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Starter Templates</h2>
+  <p class="small">Ready-made lists, bundles and routines shared by other families and schools. Using one copies it into your data — edit freely afterwards.</p>
+  <div id="tmpl-list"></div>
+</section>
+
+<!-- ============ TEMPLATE DETAIL ============ -->
+<section class="view" id="v-template">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Templates</span></button></div>
+  <div id="tmpl-detail"></div>
+</section>
+
+
+<!-- ============ TIMETABLE (v1.1) ============ -->
+<section class="view" id="v-timetable">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Calendar</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Class Timetable</h2>
+  <p class="small" id="tt-sub"></p>
+  <div class="card">
+    <h3>Reminders</h3>
+    <p class="small" id="tt-notif-status"></p>
+    <div id="tt-reminders" style="margin-top:8px"></div>
+    <button class="btn sm mt" id="btn-notif-perm">Allow phone notifications</button>
+    <p class="small" style="margin-top:8px">Reminders are set from your timetable each time you open SchoolOnce, and are worked out on this phone — no account, no server. If the phone restarts, the next reminder is set again the next time you open the app.</p>
+  </div>
+  <div id="tt-list"></div>
+  <button class="btn primary block mt" id="btn-add-class">+ Add a class</button>
+</section>
+
+<!-- ============ CLASS EDITOR (v1.1) ============ -->
+<section class="view" id="v-classedit">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Timetable</span></button></div>
+  <h2 style="font-size:var(--fs-title)" id="cl-title">Add a class</h2>
+  <div class="field"><label for="cl-child">Child</label><select id="cl-child"></select></div>
+  <div class="field"><label for="cl-course">Course *</label><input type="text" id="cl-course" placeholder="e.g. Math"></div>
+  <div class="frow">
+    <div class="field"><label for="cl-teacher">Teacher</label><input type="text" id="cl-teacher" placeholder="e.g. Ms. Patel"></div>
+    <div class="field"><label for="cl-room">Room</label><input type="text" id="cl-room" placeholder="e.g. Room 205"></div>
+  </div>
+  <div class="field"><label>Weekdays *</label><div class="dayrow" id="cl-days"></div></div>
+  <div class="frow">
+    <div class="field"><label for="cl-period">Period</label><input type="text" id="cl-period" placeholder="e.g. Period 3"></div>
+    <div class="field"><label for="cl-remind">Reminder</label><select id="cl-remind">
+      <option value="0">None</option><option value="10">10 min before</option><option value="15">15 min before</option>
+      <option value="30">30 min before</option><option value="60">1 hour before</option></select></div>
+  </div>
+  <div class="frow">
+    <div class="field"><label for="cl-start">Starts *</label><input type="time" id="cl-start"></div>
+    <div class="field"><label for="cl-end">Ends</label><input type="time" id="cl-end"></div>
+  </div>
+  <div class="frow">
+    <div class="field"><label for="cl-termstart">Term starts</label><input type="date" id="cl-termstart"></div>
+    <div class="field"><label for="cl-termend">Term ends</label><input type="date" id="cl-termend"></div>
+  </div>
+  <div class="field"><label for="cl-notes">Notes</label><textarea id="cl-notes" placeholder="Anything to remember about this class"></textarea></div>
+  <button class="toggle" id="cl-active" aria-checked="true"><span class="grow">Active<span class="meta" style="display:block">Inactive classes keep their place but get no reminders</span></span><span class="sw"></span></button>
+  <div class="err" id="cl-err"></div>
+  <button class="btn primary block" id="cl-save">Save class</button>
+  <button class="btn danger block mt hidden" id="cl-delete">Delete this class</button>
+</section>
+
+<!-- ============ PRO ============ -->
+<section class="view" id="v-pro">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)">SchoolOnce Pro</h2>
+  <div class="card">
+    <h3 id="pro-state-title">SchoolOnce is Free</h3>
+    <p id="pro-state-sub"></p>
+    <div id="pro-buy-row">
+      <div class="chiprow">
+        <button class="btn primary" id="btn-buy">Unlock Pro — $0.99</button>
+        <button class="btn" id="btn-restore">Restore purchase</button>
+      </div>
+      <p class="status-note" id="buy-status"></p>
+    </div>
+  </div>
+  <div class="card">
+    <h3>What Pro adds</h3>
+    <p><b>Unlimited children</b> — the free family covers two; Pro covers the whole crew.</p>
+    <p><b>Family Rituals</b> — morning and evening checklists with streaks that keep routines alive.</p>
+    <p><b>Insights</b> — patterns spotted in your own data, like the supply that keeps getting forgotten.</p>
+    <p><b>Starter Templates</b> — supply lists, assignment bundles and routines shared by other families, ready to drop in.</p>
+    <p><b>Backup &amp; restore</b> — everything exported as one file you own, and brought back any time.</p>
+    <p>What Pro never changes: homework, events and supplies tracking stay fully free, for every child you already have. One payment of $0.99 — no subscription, no trial, no account.</p>
+  </div>
+</section>
+
+<!-- ============ GUIDE ============ -->
+<section class="view" id="v-guide">
+  <div class="backbar"><button class="backbtn" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg><span>Back</span></button></div>
+  <h2 style="font-size:var(--fs-title)">Guide</h2>
+  <div class="guide-sec"><h4>What SchoolOnce is</h4><p>A family organizer for the school year that lives entirely on one phone. Children, homework, events, supplies and daily routines in one place — no account, no sync, no subscription. It is a single-family, single-phone tool by design: the parent who runs the school year keeps it in their pocket.</p></div>
+  <div class="guide-sec"><h4>Home — the dashboard</h4><p>Home shows today: the day's events, homework due today or overdue, and today's routine checklists, plus the three numbers that matter — children, open homework, supplies still to buy. Underneath sits the plain-words explanation of the app and the Free vs Pro split, always reachable.</p></div>
+  <div class="guide-sec"><h4>Homework</h4><p>Every assignment has a child, a subject, a due date, a rough time estimate, a priority and a progress percentage. Mark work done from the list with one tap, or open it to edit. Overdue work is flagged in red until it is completed — completing it late still counts.</p></div>
+  <div class="guide-sec"><h4>Calendar</h4><p>Events can belong to one child or the whole family, and weekly events (like soccer practice) roll forward on their own. Event reminders are recorded with the event and shown in the list and on Home.</p></div>
+  <div class="guide-sec"><h4>Class timetable</h4><p>Each class has a course, a teacher, a room, the weekdays it meets, a period and start time, and the term dates it runs between. The timetable view shows the whole week grouped by day, today’s classes are on Home, and each child’s classes are on their page. The timetable is free, like homework and events.</p></div>
+  <div class="guide-sec"><h4>Class reminders</h4><p>Reminders are worked out on this phone from your timetable — no account, no server. Pick how long before class each reminder lands. In the phone app, SchoolOnce asks for the notification permission and posts the reminder at that time; schedule changes are announced the same way, and every change is also listed in the timetable’s Reminders section. Reminders are re-set from your timetable each time you open the app, so an edited class is always the one that gets reminded.</p></div>
+  <div class="guide-sec"><h4>Supplies</h4><p>The list tracks how many of each item you need and how many you have bought; the difference is what is still to buy, with an estimated cost for the rest. Step an item up as you shop, or open it to edit the details.</p></div>
+  <div class="guide-sec"><h4>Rituals (Pro)</h4><p>A ritual is a short checklist with a time of day — the morning backpack check, the evening wind-down. Tick every item on a day and the day counts; count enough days in a row and the streak grows. Missing a day restarts the streak but never the best streak.</p></div>
+  <div class="guide-sec"><h4>Insights (Pro)</h4><p>Insights are short observations computed on this phone from your own entries — a supply pattern, a week worth celebrating, a routine worth adjusting. Mark them read, or delete them; new ones appear as your data grows.</p></div>
+  <div class="guide-sec"><h4>Templates (Pro)</h4><p>Starter templates are lists, bundles and routines shared by other families and schools. Using one copies its contents into your data under the child you choose; nothing about your family is ever shared back.</p></div>
+  <div class="guide-sec"><h4>Privacy</h4><p>SchoolOnce holds no internet permission and collects nothing. Your data is stored only in this app on this phone, and leaves it only inside a backup file you export yourself (Pro). Class reminders are scheduled on this device and never leave it. Erase everything, any time, in More → Start over.</p></div>
+</section>
+
+<nav class="tabbar" id="tabbar">
+  <button data-tab="home" class="sel"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-8 9 8"/><path d="M5 10v10h14V10"/></svg>Home</button>
+  <button data-tab="children"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M3.5 19c.6-3 2.8-4.5 5.5-4.5S13.9 16 14.5 19"/><circle cx="17" cy="9" r="2.6"/><path d="M15.5 14.7c2.3.2 4.2 1.6 4.8 4.3"/></svg>Children</button>
+  <button data-tab="homework"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h11l3 3v13H5z"/><path d="M9 9h6M9 13h6M9 17h4"/></svg>Homework</button>
+  <button data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="5" width="17" height="16" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="5" cy="12" r="1.6" fill="currentColor"/><circle cx="12" cy="12" r="1.6" fill="currentColor"/><circle cx="19" cy="12" r="1.6" fill="currentColor"/></svg>More</button>
+</nav>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+/* ================= SchoolOnce =================
+   Single-file family organizer. State in localStorage; entitlement keys
+   sit beside the state (the purchase mirror). */
+const LS='schoolonce_v1', LSPRO='schoolonce_pro';
+const FREE_MAX_CHILDREN = 2;
+
+const GRADES = ['Pre-K','Kindergarten','1st','2nd','3rd','4th','5th','6th','7th','8th','9th','10th','11th','12th'];
+const COLORS = { blue:'#60a5fa', green:'#4ade80', purple:'#c084fc', pink:'#f472b6', orange:'#fb923c', red:'#f87171' };
+const $ = id => document.getElementById(id);
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, m=>({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+function uid(){ return 'x' + Date.now().toString(36) + Math.floor(Math.random()*1e6).toString(36); }
+function pad(n){ return String(n).padStart(2,'0'); }
+function dateStr(d){ return d.getFullYear() + '-' + pad(d.getMonth()+1) + '-' + pad(d.getDate()); }
+function todayStr(){ return dateStr(new Date()); }
+function addDays(str, n){ const d = new Date(str + 'T12:00:00'); d.setDate(d.getDate() + n); return dateStr(d); }
+function fmtDate(str){ if(!str) return ''; const d = new Date(str + 'T12:00:00');
+  return d.toLocaleDateString(undefined, { weekday:'short', month:'short', day:'numeric' }); }
+function fmtTime(t){ if(!t) return ''; const p = t.split(':'); let h = +p[0]; const m = p[1];
+  const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12; return h + ':' + m + ' ' + ap; }
+function money(n){ return '$' + (Math.round(n * 100) / 100).toFixed(2); }
+function toast(msg){ const t = $('toast'); t.textContent = msg; t.classList.add('show'); clearTimeout(t._h); t._h = setTimeout(()=>t.classList.remove('show'), 2400); }
+</script>
+<script>
+'use strict';
+/* ================= state ================= */
+let S = null;
+function defState(){ return { family:{ name:'My Family', settings:{ notifications:true, timezone:'America/New_York' } },
+  children:[], assignments:[], supplies:[], events:[], classes:[], rituals:[], insights:[], demo:false, theme:'dark' }; }
+function save(){ try{ localStorage.setItem(LS, JSON.stringify(S)); }catch(e){} }
+function load(){
+  try{ const raw = localStorage.getItem(LS); if(raw){ S = norm(JSON.parse(raw)); return; } }catch(e){}
+  S = seedDemo(); save();
+}
+function norm(d){
+  const base = defState();
+  const o = Object.assign(base, d || {});
+  ['children','assignments','supplies','events','classes','rituals','insights'].forEach(k=>{ if(!Array.isArray(o[k])) o[k] = []; });
+  if(!o.family) o.family = base.family;
+  return o;
+}
+/* First-run demo: the captured "Smith Family" seed set (Base44 capture,
+   2026-11-19), deduplicated where the capture itself flags duplicate rows
+   (the short-name Jake/Emma pair and the second Scientific Calculator).
+   Assignment/event dates were Nov 2024 – Jan 2025 in the source; demo
+   copies are re-dated relative to first run so the dashboard reads like a
+   live school week. Clearly labelled in-app and one tap to replace. */
+function seedDemo(){
+  const t = todayStr();
+  const cS = uid(), cJ = uid(), cE = uid();
+  const st = defState(); st.demo = true; st.family.name = 'Smith Family';
+  st.children = [
+    { id:cS, name:'Sophie Smith', grade:'10th', school:'Washington High School', birthdate:'2009-11-07', color:'purple', learningStyle:'reading/writing', studyTime:'morning', difficulty:['History'] },
+    { id:cJ, name:'Jake Smith', grade:'7th', school:'Roosevelt Middle School', birthdate:'2012-08-22', color:'green', learningStyle:'unknown', studyTime:'evening', difficulty:['English'] },
+    { id:cE, name:'Emma Smith', grade:'4th', school:'Lincoln Elementary', birthdate:'2015-03-15', color:'blue', learningStyle:'visual', studyTime:'afternoon', difficulty:['Math','Science'] }
+  ];
+  const A = (childId,title,subject,off,prio,status,pct,est,notes)=>({ id:uid(), childId, title, subject,
+    description:'', due:addDays(t,off), estMin:est, priority:prio, status, pct, notes:notes||'', source:'manual' });
+  st.assignments = [
+    A(cJ,'Math Homework','Math',2,'medium','pending',0,45),
+    A(cS,'English Essay','English',4,'high','in_progress',50,90),
+    A(cE,'Science Project','Science',9,'high','pending',0,120),
+    A(cS,'History Research Paper','History',1,'high','pending',0,180),
+    A(cE,'Homework Check-in','Science',-3,'medium','completed',100,null,'Great work on the volcano model!'),
+    A(cS,'Book Report','English',-6,'medium','completed',100,null,'Excellent analysis of character development'),
+    A(cS,'Chemistry Lab Report','Science',-1,'high','in_progress',75,120,'Needs more detail in the conclusion section'),
+    A(cE,'Spelling Practice','English',-5,'low','completed',100,null,'Perfect score on the last quiz!'),
+    A(cJ,'Math Problem Set','Math',3,'medium','pending',0,60)
+  ];
+  const SI = (name,cat,need,have,price,status,notes,childId)=>({ id:uid(), childId:childId||'', name, category:cat,
+    qtyNeed:need, qtyHave:have, price, notes:notes||'' });
+  st.supplies = [
+    SI('Gym Clothes','clothing',2,1,45,'shopping','',cJ),
+    SI('Hand Sanitizer','other',3,0,12.99,'needed','For all family members'),
+    SI('Scientific Calculator','technology',1,1,25.99,'purchased','TI-30X IIS model',cS),
+    SI('Colored Pencils Set','art',1,0,8.99,'needed','24-count set required',cE),
+    SI('Spiral Notebooks','notebooks',5,2,15.99,'shopping',''),
+    SI('Lunch Boxes','lunch',3,2,45,'shopping','Insulated, medium size'),
+    SI('Binder Dividers','notebooks',2,0,6.50,'needed','8-tab sets'),
+    SI('Composition Notebooks','notebooks',5,0,12.50,'needed','Wide rule preferred')
+  ];
+  const EV = (title,type,off,start,end,loc,childId,rec,desc)=>({ id:uid(), childId:childId||'', title, description:desc||'',
+    date:addDays(t,off), start, end, location:loc||'', type, recurring:rec||'none', reminderMin:15 });
+  st.events = [
+    EV('PE Class','class',0,'09:00','10:00','',cE),
+    EV('Science Lab','class',1,'13:00','14:30','',cS),
+    EV('Soccer Practice','sport',2,'17:00','18:00','',cJ,'weekly'),
+    EV('Parent-Teacher Conference','meeting',3,'15:30','16:00','School Office',''),
+    EV('Math Quiz','quiz',5,'10:00','11:00','Room 205',cJ)
+  ];
+  const CL = (childId,course,teacher,room,days,period,start,end,remind)=>({ id:uid(), childId, course, teacher, room,
+    weekdays:days, period, start, end, termStart:addDays(t,-7), termEnd:addDays(t,60), remindMin:remind, notes:'', active:true });
+  st.classes = [
+    CL(cE,'Math','Mrs. Alvarez','Room 12',[1,2,3,4,5],'Period 2','09:00','09:45',15),
+    CL(cE,'Art','Mr. Okafor','Art Room',[3],'Period 4','11:00','11:45',15),
+    CL(cJ,'Math','Ms. Patel','Room 205',[1,2,4,5],'Period 3','10:00','10:50',15),
+    CL(cS,'Chemistry','Mr. Chen','Lab 2',[2,4],'Period 5','13:00','14:30',30)
+  ];
+  const y = addDays(t,-1);
+  st.rituals = [
+    { id:uid(), childId:'', name:'Morning Backpack Check', description:'Everything in the bag before anyone leaves.', frequency:'daily', timeOfDay:'morning',
+      items:['Homework in folder','Lunch packed','Water bottle filled','Required books'], streak:3, best:7, active:true, doneDates:[addDays(t,-3),addDays(t,-2),y], checks:{} },
+    { id:uid(), childId:'', name:'Evening Wind Down', description:'A calm close to the school day.', frequency:'daily', timeOfDay:'bedtime',
+      items:["Lay out tomorrow's clothes",'Pack backpack','Read for 15 minutes','Brush teeth'], streak:1, best:4, active:true, doneDates:[y], checks:{} }
+  ];
+  st.insights = [
+    { id:uid(), type:'observation', title:'Supply List Pattern', description:'It looks like the family tends to forget art supplies. Emma has art class on Wednesdays — consider adding an Art Supply Check to the Tuesday evening ritual.', read:false, priority:'medium' },
+    { id:uid(), type:'celebration', title:'Fantastic Week Streak!', description:'Your family completed all assignments and rituals for 5 days in a row last week. Amazing teamwork!', read:false, priority:'low' },
+    { id:uid(), type:'suggestion', title:'Morning Routine Optimization', description:'Tuesdays seem about 20% slower than other mornings. Scheduling math help on Monday evenings could take the pressure off.', read:false, priority:'medium' }
+  ];
+  return st;
+}
+/* Starter templates — contents limited to what the Base44 capture recorded
+   verbatim (templates 8–11 in the source had empty template_data and are
+   not shipped; two checklists were truncated in the source view and ship
+   with their captured items only). */
+const TEMPLATES = [
+  { id:'t1', name:'Essential School Supply Checklist', category:'Supply List', author:'PTA Parent Committee', rating:4.6, downloads:89,
+    desc:'The supplies every family ends up buying in the first two weeks.',
+    supplies:[ {name:'Colored Pencils', category:'art', qtyNeed:2, notes:'Crayola or similar quality'},
+               {name:'Composition Notebooks', category:'notebooks', qtyNeed:5, notes:'Wide rule preferred'},
+               {name:'Glue Sticks', category:'other', qtyNeed:8, notes:'Stock up early - high usage item'} ] },
+  { id:'t2', name:'4th Grade Science Lab Bundle', category:'Assignment Bundle', author:'Ms. Rodriguez', rating:4.9, downloads:203,
+    desc:'A starter set of hands-on science assignments for 4th grade.',
+    assignments:[ {title:'Magnet Explorer', subject:'Science', estMin:60, priority:'medium'} ] },
+  { id:'t3', name:'Morning Superhero Routine', category:'Ritual', author:'Sarah Johnson', rating:4.8, downloads:147,
+    desc:'Turn the morning routine into a superhero mission.',
+    ritual:{ name:'Morning Superhero Routine', frequency:'daily', timeOfDay:'morning',
+      items:['Transform with toothbrush (brush teeth)','Fuel up at headquarters (eat breakfast)'] } },
+  { id:'t4', name:'Back-to-School Supply List K-2', category:'Supply List', author:'Lincoln Elementary PTA', rating:4.7, downloads:523,
+    desc:'The standard K-2 classroom list, ready to check off.',
+    supplies:[ {name:'#2 Pencils', category:'writing', qtyNeed:24, notes:''},
+               {name:'Colored Pencils', category:'art', qtyNeed:1, notes:''} ] },
+  { id:'t5', name:'Science Fair Project Bundle', category:'Assignment Bundle', author:'Dr. Emily Chen', rating:4.9, downloads:156,
+    desc:'The first steps of a science fair project, in order.',
+    assignments:[ {title:'Choose Topic & Research', subject:'Science', estMin:120, priority:'high'} ] },
+  { id:'t6', name:'Morning Routine Checklist', category:'Ritual', author:'Sarah Mitchell', rating:4.8, downloads:342,
+    desc:'A calm, complete morning checklist for school days.',
+    ritual:{ name:'Morning Routine Checklist', frequency:'daily', timeOfDay:'morning',
+      items:['Brush teeth','Pack backpack','Check weather for clothes','Eat breakfast'] } }
+];
+/* ================= entitlement ================= */
+let isPro = false;
+function purchaseOwned(){ try{ return localStorage.getItem(LSPRO) === '1'; }catch(e){ return false; } }
+function refreshEntitlement(){
+  isPro = purchaseOwned();
+  renderProState();
+}
+/* ================= navigation (BACK-NAV-STANDARD) ================= */
+const TABS = ['home','children','homework','calendar','more'];
+const VIEW_NAMES = { home:'Home', children:'Children', homework:'Homework', calendar:'Calendar', more:'More',
+  child:'Children', childedit:'Back', assignment:'Homework', event:'Calendar', supplies:'Supplies', supply:'Supplies',
+  rituals:'Rituals', ritual:'Rituals', ritualedit:'Back', insights:'More', templates:'Templates', template:'Templates',
+  pro:'Back', guide:'Back', timetable:'Timetable', classedit:'Back' };
+let navStack = [{ view:'home', scroll:0 }];
+function curView(){ return navStack[navStack.length-1].view; }
+function setSub(){ try{ if(window.AndroidBridge) AndroidBridge.setSubScreen(navStack.length > 1); }catch(e){} }
+function show(){
+  const v = curView();
+  document.querySelectorAll('.view').forEach(el=>el.classList.toggle('on', el.id === 'v-' + v));
+  document.querySelectorAll('#tabbar button').forEach(b=>b.classList.toggle('sel', b.dataset.tab === v));
+  const entry = navStack[navStack.length-1];
+  requestAnimationFrame(()=>window.scrollTo(0, entry.scroll || 0));
+  setSub(); syncBackLabels();
+  if(v==='home') renderHome();
+  if(v==='children') renderChildren();
+  if(v==='child') renderChild();
+  if(v==='homework') renderHomework();
+  if(v==='calendar') renderCalendar();
+  if(v==='more') renderMore();
+  if(v==='supplies') renderSupplies();
+  if(v==='rituals') renderRituals();
+  if(v==='ritual') renderRitual();
+  if(v==='insights') renderInsights();
+  if(v==='templates') renderTemplates();
+  if(v==='template') renderTemplate();
+  if(v==='timetable') renderTimetable();
+}
+function syncBackLabels(){
+  if(navStack.length < 2) return;
+  const prevName = VIEW_NAMES[navStack[navStack.length-2].view] || 'Back';
+  const el = document.querySelector('#v-' + curView() + ' .backbtn span');
+  if(el) el.textContent = prevName;
+}
+function stashScroll(){ navStack[navStack.length-1].scroll = window.scrollY || 0; }
+function go(view){ stashScroll(); navStack.push({ view, scroll:0 }); show(); }
+function tabTo(view){ navStack = [{ view, scroll:0 }]; show(); }
+function back(){
+  if(navStack.length <= 1) return false;
+  navStack.pop(); show(); return true;
+}
+window.PRBack = function(){ return back(); };
+document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click', ()=>back()));
+document.querySelectorAll('#tabbar button').forEach(b=>b.addEventListener('click', ()=>tabTo(b.dataset.tab)));
+window.__setInsets = function(top, bottom){
+  document.documentElement.style.setProperty('--sat', top + 'px');
+  document.documentElement.style.setProperty('--sab', bottom + 'px');
+};
+/* ================= shared helpers ================= */
+function childById(id){ return S.children.find(c=>c.id === id) || null; }
+function childName(id){ const c = childById(id); return c ? c.name : 'Whole family'; }
+function avatarHtml(c, big){
+  const col = COLORS[c.color] || COLORS.blue;
+  return '<div class="avatar" style="background:' + col + '"' + (big ? ' style="width:60px;height:60px;font-size:24px"' : '') + '>' + esc((c.name || '?').trim().charAt(0).toUpperCase()) + '</div>';
+}
+function supplyStatus(si){ if(si.qtyHave >= si.qtyNeed) return 'purchased'; if(si.qtyHave > 0) return 'shopping'; return 'needed'; }
+function openAssignments(){ return S.assignments.filter(a=>a.status !== 'completed'); }
+function eventDate(ev){ /* weekly events roll forward to their next occurrence */
+  let d = ev.date;
+  if(ev.recurring === 'weekly'){ const t = todayStr(); let guard = 0;
+    while(d < t && guard++ < 520) d = addDays(d, 7); }
+  return d;
+}
+function gatePro(what){
+  if(isPro) return true;
+  go('pro'); toast(what + ' is part of Pro'); return false;
+}
+</script>
+<script>
+'use strict';
+/* ================= HOME ================= */
+function renderHome(){
+  $('demo-banner').classList.toggle('hidden', !S.demo);
+  const t = todayStr();
+  const evs = S.events.filter(e=>eventDate(e) === t).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  const due = openAssignments().filter(a=>a.due <= t).sort((a,b)=>a.due.localeCompare(b.due));
+  let h = '<h3>' + fmtDate(t) + '</h3>';
+  if(!S.children.length && !evs.length && !due.length)
+    h += '<p>Nothing scheduled yet. Add your children, then homework and events will gather here each morning.</p>';
+  if(evs.length){
+    h += '<p style="margin-top:8px"><b style="color:var(--on-surface)">Today\u2019s events</b></p>';
+    evs.forEach(e=>{ h += '<p>\u2022 ' + esc(e.title) + (e.start ? ' \u00b7 ' + fmtTime(e.start) : '') +
+      (e.childId ? ' \u00b7 ' + esc(childName(e.childId)) : '') + (e.location ? ' \u00b7 ' + esc(e.location) : '') + '</p>'; });
+  }
+  if(due.length){
+    h += '<p style="margin-top:8px"><b style="color:var(--on-surface)">Homework due</b></p>';
+    due.forEach(a=>{ const od = a.due < t;
+      h += '<p>\u2022 ' + esc(a.title) + ' \u00b7 ' + esc(childName(a.childId)) +
+        (od ? ' \u2014 <span style="color:var(--danger)">overdue</span>' : ' \u2014 due today') + '</p>'; });
+  }
+  if(!evs.length && !due.length && S.children.length)
+    h += '<p>A clear day \u2014 nothing due and nothing on. Enjoy it.</p>';
+  const rits = S.rituals.filter(r=>r.active);
+  if(rits.length){
+    h += '<p style="margin-top:8px"><b style="color:var(--on-surface)">Today\u2019s rituals</b></p>';
+    rits.forEach(r=>{ const done = (r.doneDates || []).includes(t);
+      h += '<p>\u2022 ' + esc(r.name) + ' \u2014 ' + (done ? '<span style="color:var(--success)">done today</span>' : 'not yet today') +
+        ' \u00b7 streak ' + ritualStreak(r) + '</p>'; });
+  }
+  const tcls = (S.classes || []).filter(c=>classMeetsOn(c, t)).sort((a,b)=>(a.start||'').localeCompare(b.start||''));
+  if(tcls.length){
+    h += '<p style="margin-top:8px"><b style="color:var(--on-surface)">Today\u2019s classes</b></p>';
+    tcls.forEach(c=>{ h += '<p>\u2022 ' + esc(c.course) + (c.start ? ' \u00b7 ' + fmtTime(c.start) : '') +
+      (c.childId ? ' \u00b7 ' + esc(childName(c.childId)) : '') + (c.room ? ' \u00b7 ' + esc(c.room) : '') + '</p>'; });
+  }
+  $('today-card').innerHTML = h;
+  $('hs-children').textContent = S.children.length;
+  $('hs-open').textContent = openAssignments().length;
+  $('hs-buy').textContent = S.supplies.filter(si=>supplyStatus(si) !== 'purchased').length;
+}
+/* ================= CHILDREN ================= */
+function renderChildren(){
+  $('children-sub').textContent = isPro
+    ? 'Pro is on \u2014 add as many children as your family has.'
+    : 'The free family covers ' + FREE_MAX_CHILDREN + ' children; Pro covers everyone.';
+  const w = $('children-list');
+  if(!S.children.length){
+    w.innerHTML = '<div class="empty"><b>No children yet</b>Add your first child to start tracking homework, events and supplies.</div>';
+    return;
+  }
+  w.innerHTML = S.children.map(c=>{
+    const open = S.assignments.filter(a=>a.childId === c.id && a.status !== 'completed').length;
+    const od = S.assignments.filter(a=>a.childId === c.id && a.status !== 'completed' && a.due < todayStr()).length;
+    return '<button class="row" data-child="' + c.id + '">' + avatarHtml(c) +
+      '<div class="grow"><h4>' + esc(c.name) + '</h4><div class="meta">' + esc(c.grade) +
+      (c.school ? ' \u00b7 ' + esc(c.school) : '') + '</div><div class="meta">' + open + ' open assignment' + (open === 1 ? '' : 's') +
+      (od ? ' \u00b7 <span style="color:var(--danger)">' + od + ' overdue</span>' : '') + '</div></div><span aria-hidden="true">\u203a</span></button>';
+  }).join('');
+  w.querySelectorAll('[data-child]').forEach(b=>b.addEventListener('click', ()=>openChild(b.dataset.child)));
+}
+let curChildId = null;
+function openChild(id){ curChildId = id; go('child'); }
+function renderChild(){
+  const c = childById(curChildId);
+  const w = $('child-detail');
+  if(!c){ w.innerHTML = '<div class="empty"><b>Child not found</b>They may have been deleted.</div>'; return; }
+  const mine = S.assignments.filter(a=>a.childId === c.id);
+  const open = mine.filter(a=>a.status !== 'completed');
+  const evs = S.events.filter(e=>e.childId === c.id).sort((a,b)=>eventDate(a).localeCompare(eventDate(b)));
+  let h = '<div style="display:flex;gap:14px;align-items:center;margin:6px 0 4px">' + avatarHtml(c, true) +
+    '<div><h2 style="font-size:var(--fs-title)">' + esc(c.name) + '</h2><div class="small">' + esc(c.grade) +
+    (c.school ? ' \u00b7 ' + esc(c.school) : '') + '</div></div></div>';
+  h += '<div class="card"><h3>About</h3>' +
+    (c.birthdate ? '<p>Birthdate: ' + fmtDate(c.birthdate) + '</p>' : '') +
+    '<p>Learning style: ' + esc(c.learningStyle || 'unknown') + '</p>' +
+    (c.studyTime ? '<p>Best study time: ' + esc(c.studyTime) + '</p>' : '') +
+    (c.difficulty && c.difficulty.length ? '<p>Tricky subjects: ' + esc(c.difficulty.join(', ')) + '</p>' : '') +
+    '<button class="btn sm mt" id="cd-edit">Edit profile</button></div>';
+  h += '<div class="sec">Homework \u00b7 ' + open.length + ' open of ' + mine.length + '</div>';
+  h += open.length ? open.slice(0,5).map(a=>hwRow(a)).join('')
+    : '<div class="empty"><b>All caught up</b>No open homework for ' + esc(c.name.split(' ')[0]) + '.</div>';
+  const myClasses = (S.classes || []).filter(x=>x.childId === c.id);
+  h += '<div class="sec">Classes \u00b7 ' + myClasses.length + '</div>';
+  h += myClasses.length ? myClasses.map(clRow).join('')
+    : '<div class="empty"><b>No classes yet</b>Add ' + esc(c.name.split(' ')[0]) + '\u2019s courses in the class timetable.</div>';
+  h += '<div class="sec">Events</div>';
+  h += evs.length ? evs.slice(0,5).map(e=>evRow(e)).join('')
+    : '<div class="empty"><b>No events yet</b>Quizzes, practices and conferences for ' + esc(c.name.split(' ')[0]) + ' will show here.</div>';
+  w.innerHTML = h;
+  $('cd-edit').addEventListener('click', ()=>openChildEditor(c.id));
+  bindHwRows(w); bindEvRows(w); bindClassRows(w);
+}
+/* ================= HOMEWORK ================= */
+let hwFilter = 'all';
+function hwBadge(a){
+  if(a.status === 'completed') return '<span class="badge done">Done</span>';
+  if(a.due < todayStr()) return '<span class="badge hot">Overdue</span>';
+  if(a.due === todayStr()) return '<span class="badge warn">Due today</span>';
+  if(a.status === 'in_progress') return '<span class="badge">' + a.pct + '% done</span>';
+  return '<span class="badge">Not started</span>';
+}
+function hwRow(a){
+  return '<button class="row" data-hw="' + a.id + '"><div class="grow"><h4>' + esc(a.title) + '</h4>' +
+    '<div class="meta">' + esc(a.subject) + ' \u00b7 ' + esc(childName(a.childId)) + ' \u00b7 due ' + fmtDate(a.due) +
+    (a.estMin ? ' \u00b7 ~' + a.estMin + ' min' : '') + (a.priority === 'high' ? ' \u00b7 high priority' : '') + '</div></div>' +
+    hwBadge(a) + '</button>';
+}
+function bindHwRows(root){ root.querySelectorAll('[data-hw]').forEach(b=>b.addEventListener('click', ()=>openAssignment(b.dataset.hw))); }
+function renderHomework(){
+  const open = openAssignments().length;
+  $('hw-sub').textContent = open + ' open \u00b7 ' + S.assignments.filter(a=>a.status === 'completed').length + ' completed';
+  const fw = $('hw-filters');
+  let fh = '<button class="chip' + (hwFilter === 'all' ? ' sel' : '') + '" data-hwf="all">All children</button>';
+  S.children.forEach(c=>{ fh += '<button class="chip' + (hwFilter === c.id ? ' sel' : '') + '" data-hwf="' + c.id + '">' + esc(c.name.split(' ')[0]) + '</button>'; });
+  fh += '<button class="chip' + (hwFilter === 'done' ? ' sel' : '') + '" data-hwf="done">Completed</button>';
+  fw.innerHTML = fh;
+  fw.querySelectorAll('[data-hwf]').forEach(b=>b.addEventListener('click', ()=>{ hwFilter = b.dataset.hwf; renderHomework(); }));
+  let list = S.assignments.slice();
+  if(hwFilter === 'done') list = list.filter(a=>a.status === 'completed');
+  else { list = list.filter(a=>a.status !== 'completed'); if(hwFilter !== 'all') list = list.filter(a=>a.childId === hwFilter); }
+  list.sort((a,b)=> a.due === b.due ? a.title.localeCompare(b.title) : (a.status === 'completed' ? a.due.localeCompare(b.due) : a.due.localeCompare(b.due)));
+  const w = $('hw-list');
+  if(!list.length){
+    w.innerHTML = '<div class="empty"><b>' + (hwFilter === 'done' ? 'Nothing completed yet' : 'No open homework') + '</b>' +
+      (S.children.length ? 'Tap \u201c+ Add homework\u201d when the next assignment lands.' : 'Add a child first, then homework can be assigned to them.') + '</div>';
+    return;
+  }
+  w.innerHTML = list.map(hwRow).join('');
+  bindHwRows(w);
+}
+/* ================= CALENDAR ================= */
+function evRow(e){
+  const d = eventDate(e);
+  const when = (d === todayStr() ? 'Today' : fmtDate(d)) + (e.start ? ' \u00b7 ' + fmtTime(e.start) + (e.end ? '\u2013' + fmtTime(e.end) : '') : '');
+  return '<button class="row" data-ev="' + e.id + '"><div class="grow"><h4>' + esc(e.title) + '</h4>' +
+    '<div class="meta">' + when + (e.childId ? ' \u00b7 ' + esc(childName(e.childId)) : ' \u00b7 Whole family') +
+    (e.location ? ' \u00b7 ' + esc(e.location) : '') + (e.recurring === 'weekly' ? ' \u00b7 weekly' : '') + '</div></div>' +
+    '<span class="badge">' + esc(e.type) + '</span></button>';
+}
+function bindEvRows(root){ root.querySelectorAll('[data-ev]').forEach(b=>b.addEventListener('click', ()=>openEvent(b.dataset.ev))); }
+function renderCalendar(){
+  const t = todayStr();
+  const ups = S.events.map(e=>({ e, d:eventDate(e) })).filter(x=>x.d >= t).sort((a,b)=> a.d === b.d ? (a.e.start||'').localeCompare(b.e.start||'') : a.d.localeCompare(b.d));
+  const past = S.events.map(e=>({ e, d:eventDate(e) })).filter(x=>x.d < t && x.e.recurring !== 'weekly').sort((a,b)=>b.d.localeCompare(a.d));
+  $('cal-sub').textContent = ups.length + ' coming up';
+  const w = $('cal-list');
+  if(!S.events.length){ w.innerHTML = '<div class="empty"><b>No events yet</b>Add quizzes, practices, conferences and trips so the week never surprises you.</div>'; return; }
+  let h = '';
+  if(ups.length){ h += '<div class="sec">Coming up</div>' + ups.map(x=>evRow(x.e)).join(''); }
+  if(past.length){ h += '<div class="sec">Past</div>' + past.map(x=>evRow(x.e)).join(''); }
+  w.innerHTML = h || '<div class="empty"><b>Nothing coming up</b>Add the next event when you hear about it.</div>';
+  bindEvRows(w);
+}
+/* ================= MORE ================= */
+function renderMore(){
+  $('more-family').textContent = S.family.name + (S.demo ? ' (sample)' : '');
+  $('fam-name').value = S.family.name;
+  $('more-pro-line').textContent = isPro ? 'Pro is on' : 'Free family \u00b7 up to ' + FREE_MAX_CHILDREN + ' children';
+  $('more-pro-state').textContent = isPro ? 'Pro is on \u2014 thank you' : 'Free \u2014 see what Pro adds';
+  const toBuy = S.supplies.filter(si=>supplyStatus(si) !== 'purchased').length;
+  $('more-supplies-meta').textContent = S.supplies.length + ' items \u00b7 ' + toBuy + ' still to buy';
+  const tmEl = $('more-timetable-meta'); if(tmEl) tmEl.textContent = (S.classes || []).length + ' classes \u00b7 ' + upcomingReminders().length + ' reminders set';
+  $('tg-theme').setAttribute('aria-checked', S.theme === 'light');
+  refreshEntitlement();
+}
+function renderProState(){
+  const t = $('pro-state-title'), sub = $('pro-state-sub');
+  if(!t) return;
+  if(isPro){
+    t.textContent = 'Pro is on';
+    sub.textContent = 'Everything is unlocked on this device \u2014 unlimited children, rituals, insights, templates and backup. Thank you.';
+  } else {
+    t.textContent = 'SchoolOnce is Free';
+    sub.textContent = 'Pro adds unlimited children, rituals, insights, templates and backup \u2014 $0.99 once, no subscription.';
+  }
+  $('pro-buy-row').style.display = isPro ? 'none' : 'block';
+  const mm = $('more-pro-state'); if(mm) mm.textContent = isPro ? 'Pro is on \u2014 thank you' : 'Free \u2014 see what Pro adds';
+}
+/* ================= SUPPLIES ================= */
+let supFilter = 'buy';
+function renderSupplies(){
+  const total = S.supplies.length;
+  const bought = S.supplies.filter(si=>supplyStatus(si) === 'purchased').length;
+  const rest = S.supplies.filter(si=>supplyStatus(si) !== 'purchased')
+    .reduce((a,si)=>a + (si.price || 0) * (si.qtyNeed - si.qtyHave), 0);
+  $('sup-progress').innerHTML = '<h3>' + bought + ' of ' + total + ' items fully bought</h3>' +
+    '<div class="prog"><i style="width:' + (total ? Math.round(bought / total * 100) : 0) + '%"></i></div>' +
+    '<p>Estimated cost of what is left: <b style="color:var(--on-surface)">' + money(rest) + '</b></p>';
+  const fw = $('sup-filters');
+  fw.innerHTML = [['buy','Still to buy'],['all','All items'],['done','Bought']].map(f=>
+    '<button class="chip' + (supFilter === f[0] ? ' sel' : '') + '" data-supf="' + f[0] + '">' + f[1] + '</button>').join('');
+  fw.querySelectorAll('[data-supf]').forEach(b=>b.addEventListener('click', ()=>{ supFilter = b.dataset.supf; renderSupplies(); }));
+  let list = S.supplies.slice();
+  if(supFilter === 'buy') list = list.filter(si=>supplyStatus(si) !== 'purchased');
+  if(supFilter === 'done') list = list.filter(si=>supplyStatus(si) === 'purchased');
+  list.sort((a,b)=>a.name.localeCompare(b.name));
+  const w = $('sup-list');
+  if(!list.length){
+    w.innerHTML = '<div class="empty"><b>' + (supFilter === 'buy' ? 'Nothing left to buy' : 'No supplies here yet') + '</b>' +
+      (supFilter === 'buy' ? 'The list is fully bought. Nice work.' : 'Add the first item with the button below.') + '</div>';
+    return;
+  }
+  w.innerHTML = list.map(si=>{
+    const st = supplyStatus(si);
+    return '<div class="row"><div class="grow"><h4>' + esc(si.name) + '</h4><div class="meta">' + esc(si.category) +
+      (si.childId ? ' \u00b7 ' + esc(childName(si.childId)) : ' \u00b7 Family') +
+      (si.price ? ' \u00b7 ' + money(si.price) + ' ea' : '') + (si.notes ? ' \u00b7 ' + esc(si.notes) : '') + '</div>' +
+      '<div class="meta">Bought ' + si.qtyHave + ' of ' + si.qtyNeed + '</div></div>' +
+      '<span class="badge ' + (st === 'purchased' ? 'done' : st === 'shopping' ? 'warn' : '') + '">' +
+      (st === 'purchased' ? 'Bought' : st === 'shopping' ? 'Partly bought' : 'To buy') + '</span>' +
+      '<button class="btn sm" data-supedit="' + si.id + '">Edit</button></div>';
+  }).join('');
+  w.querySelectorAll('[data-supedit]').forEach(b=>b.addEventListener('click', ()=>openSupply(b.dataset.supedit)));
+}
+</script>
+
+<script>
+'use strict';
+/* ================= v1.1: CLASS TIMETABLE + ON-DEVICE REMINDERS + REVIEW GATE =================
+   The timetable is FREE core tracking, like homework, events and supplies
+   \u2014 Pro gating is exactly as shipped in v1.0 and the billing code is
+   untouched. Reminders are computed on this phone from the timetable:
+   the page keeps the queue and the change notices in localStorage and,
+   in the phone app, pushes the class set to NotificationBridge, whose
+   native side arms one inexact alarm for the next reminder and re-arms
+   after each post (the fleet reminder pattern). No server, no account,
+   and nothing about the family leaves the device. */
+const LSREM = 'schoolonce_reminders', LSSIG = 'schoolonce_class_sig', LSNOT = 'schoolonce_notices';
+const WD_ORDER = [1,2,3,4,5,6,0];
+const WD_LABEL = {0:'Sunday',1:'Monday',2:'Tuesday',3:'Wednesday',4:'Thursday',5:'Friday',6:'Saturday'};
+const WD_SHORT = {0:'Sun',1:'Mon',2:'Tue',3:'Wed',4:'Thu',5:'Fri',6:'Sat'};
+function classMeetsOn(c, ds){
+  if(!c || c.active === false) return false;
+  if(c.termStart && ds < c.termStart) return false;
+  if(c.termEnd && ds > c.termEnd) return false;
+  const wd = new Date(ds + 'T12:00:00').getDay();
+  return (c.weekdays || []).indexOf(wd) >= 0;
+}
+function classNext(c, fromStr){
+  if(!c || c.active === false || !(c.weekdays || []).length) return null;
+  const from = fromStr || todayStr();
+  for(let i = 0; i < 370; i++){ const ds = addDays(from, i); if(classMeetsOn(c, ds)) return ds; }
+  return null;
+}
+function classSig(c){
+  return [c.course || '', c.teacher || '', c.room || '', (c.weekdays || []).slice().sort().join(','),
+    c.period || '', c.start || '', c.end || '', c.termStart || '', c.termEnd || '', +c.remindMin || 0,
+    c.childId || '', c.active === false ? 'off' : 'on', c.notes || ''].join('|');
+}
+function nextReminderFor(c){
+  if(!c || c.active === false) return null;
+  const rm = +c.remindMin || 0;
+  if(rm <= 0 || !c.start) return null;
+  const now = Date.now();
+  let ds = classNext(c); let guard = 0;
+  while(ds && guard++ < 370){
+    const fire = new Date(ds + 'T' + c.start + ':00').getTime() - rm * 60000;
+    if(fire > now) return { classId:c.id, course:c.course, childId:c.childId || '', date:ds, start:c.start, remindMin:rm, fireAt:fire };
+    ds = classNext(c, addDays(ds, 1));
+  }
+  return null;
+}
+function upcomingReminders(){ return (S.classes || []).map(nextReminderFor).filter(Boolean).sort((a,b)=>a.fireAt - b.fireAt); }
+function loadNotices(){ try{ return JSON.parse(localStorage.getItem(LSNOT) || '[]'); }catch(e){ return []; } }
+function pushNotice(text){
+  const n = loadNotices(); n.unshift({ at:Date.now(), text });
+  try{ localStorage.setItem(LSNOT, JSON.stringify(n.slice(0, 20))); }catch(e){}
+  if(window.NotificationBridge && NotificationBridge.notifyNow){
+    try{ if(!NotificationBridge.notificationsGranted || NotificationBridge.notificationsGranted())
+      NotificationBridge.notifyNow('SchoolOnce timetable', text); }catch(e){}
+  }
+}
+function syncClassReminders(reason){
+  const q = upcomingReminders();
+  try{ localStorage.setItem(LSREM, JSON.stringify(q)); }catch(e){}
+  let old = null;
+  try{ old = JSON.parse(localStorage.getItem(LSSIG) || 'null'); }catch(e){}
+  const cur = {}; (S.classes || []).forEach(c=>{ cur[c.id] = classSig(c); });
+  if(old){
+    Object.keys(cur).forEach(id=>{ if(old[id] && old[id] !== cur[id]){
+      const c = (S.classes || []).find(x=>x.id === id);
+      pushNotice('Schedule changed: ' + (c ? c.course : 'A class') + ' \u2014 check the timetable for the new time.'); } });
+    Object.keys(old).forEach(id=>{ if(!(id in cur)) pushNotice('A class was removed from the timetable.'); });
+  }
+  try{ localStorage.setItem(LSSIG, JSON.stringify(cur)); }catch(e){}
+  if(window.NotificationBridge && NotificationBridge.setClassReminders){
+    try{ NotificationBridge.setClassReminders(JSON.stringify({ classes:(S.classes || []).filter(c=>c.active !== false), generatedAt:Date.now() })); }catch(e){}
+  }
+  return q;
+}
+function resetReminderBaseline(){
+  try{ localStorage.removeItem(LSSIG); localStorage.removeItem(LSNOT); localStorage.removeItem(LSREM); }catch(e){}
+  syncClassReminders('reset');
+}
+function notifStatusText(){
+  if(!(window.NotificationBridge && NotificationBridge.setClassReminders))
+    return 'In this preview, reminders are listed here in the app. In the phone app they also post as phone notifications.';
+  try{ if(NotificationBridge.notificationsGranted && NotificationBridge.notificationsGranted())
+    return 'Phone notifications are on \u2014 class reminders will post on this phone.'; }catch(e){}
+  return 'Phone notifications are off \u2014 class reminders are listed here until you allow them.';
+}
+/* ---------- timetable rendering ---------- */
+function clRow(c){
+  const nx = classNext(c);
+  return '<button class="row" data-cls="' + c.id + '"><div class="grow"><h4>' + esc(c.course) + '</h4>' +
+    '<div class="meta">' + (c.weekdays || []).slice().sort((a,b)=>WD_ORDER.indexOf(a) - WD_ORDER.indexOf(b)).map(d=>WD_SHORT[d]).join(' ') +
+    (c.start ? ' \u00b7 ' + fmtTime(c.start) + (c.end ? '\u2013' + fmtTime(c.end) : '') : '') +
+    (c.period ? ' \u00b7 ' + esc(c.period) : '') + '</div>' +
+    '<div class="meta">' + (c.teacher ? esc(c.teacher) + ' \u00b7 ' : '') + (c.room ? esc(c.room) + ' \u00b7 ' : '') +
+    (c.childId ? esc(childName(c.childId)) : 'Whole family') +
+    (nx ? ' \u00b7 next ' + fmtDate(nx) : ' \u00b7 no meeting left in term') + '</div></div>' +
+    '<span class="badge">' + ((+c.remindMin || 0) > 0 ? 'Remind ' + c.remindMin + 'm' : 'No reminder') + '</span></button>';
+}
+function bindClassRows(root){ root.querySelectorAll('[data-cls]').forEach(b=>b.addEventListener('click', ()=>openClassEditor(b.dataset.cls))); }
+function renderTimetable(){
+  const list = (S.classes || []).slice();
+  $('tt-sub').textContent = list.length + ' classes \u00b7 ' + upcomingReminders().length + ' reminders set';
+  $('tt-notif-status').textContent = notifStatusText();
+  const pb = $('btn-notif-perm');
+  if(pb) pb.style.display = (window.NotificationBridge && NotificationBridge.requestNotificationPermission) ? '' : 'none';
+  const w = $('tt-list');
+  if(!list.length){
+    w.innerHTML = '<div class="empty"><b>No classes yet</b>Add each course once \u2014 teacher, room, weekdays and term dates \u2014 and the week builds itself.</div>';
+  } else {
+    const todayWd = new Date().getDay();
+    let h = '';
+    WD_ORDER.forEach(d=>{
+      const day = list.filter(c=>(c.weekdays || []).indexOf(d) >= 0).sort((a,b)=>(a.start || '').localeCompare(b.start || ''));
+      if(!day.length) return;
+      h += '<div class="sec">' + WD_LABEL[d] + (d === todayWd ? ' \u00b7 today' : '') + '</div>' + day.map(clRow).join('');
+    });
+    w.innerHTML = h;
+    bindClassRows(w);
+  }
+  const q = upcomingReminders();
+  let rh = '';
+  if(q.length) rh += q.slice(0, 8).map(r=>'<p>\u2022 ' + esc(r.course) + ' \u2014 ' + fmtDate(r.date) + ' ' + fmtTime(r.start) + ' \u00b7 reminder ' + r.remindMin + ' min before</p>').join('');
+  else rh += '<p>No reminders set. Give a class a reminder time and it will appear here.</p>';
+  const notices = loadNotices();
+  if(notices.length) rh += '<p style="margin-top:8px"><b style="color:var(--on-surface)">Recent changes</b></p>' +
+    notices.slice(0, 5).map(n=>'<div class="notice">' + esc(n.text) + '</div>').join('');
+  $('tt-reminders').innerHTML = rh;
+}
+/* ---------- class editor ---------- */
+let editClassId = null, clDays = new Set();
+function renderDayChips(){
+  $('cl-days').innerHTML = WD_ORDER.map(d=>'<button type="button" class="daychip' + (clDays.has(d) ? ' sel' : '') +
+    '" data-day="' + d + '" aria-pressed="' + (clDays.has(d) ? 'true' : 'false') + '">' + WD_SHORT[d] + '</button>').join('');
+  $('cl-days').querySelectorAll('[data-day]').forEach(b=>b.addEventListener('click', ()=>{
+    const d = +b.dataset.day; if(clDays.has(d)) clDays.delete(d); else clDays.add(d); renderDayChips();
+  }));
+}
+function openClassEditor(id){
+  editClassId = id || null;
+  const c = id ? (S.classes || []).find(x=>x.id === id) : null;
+  $('cl-title').textContent = c ? 'Edit class' : 'Add a class';
+  $('cl-child').innerHTML = '<option value="">Whole family</option>' +
+    S.children.map(x=>'<option value="' + x.id + '"' + (c && c.childId === x.id ? ' selected' : '') + '>' + esc(x.name) + '</option>').join('');
+  $('cl-course').value = c ? c.course : '';
+  $('cl-teacher').value = c ? (c.teacher || '') : '';
+  $('cl-room').value = c ? (c.room || '') : '';
+  $('cl-period').value = c ? (c.period || '') : '';
+  clDays = new Set(c ? (c.weekdays || []) : []);
+  renderDayChips();
+  $('cl-start').value = c ? (c.start || '') : '';
+  $('cl-end').value = c ? (c.end || '') : '';
+  $('cl-termstart').value = c ? (c.termStart || '') : '';
+  $('cl-termend').value = c ? (c.termEnd || '') : '';
+  $('cl-remind').value = c ? String(+c.remindMin || 0) : '15';
+  $('cl-notes').value = c ? (c.notes || '') : '';
+  $('cl-active').setAttribute('aria-checked', c ? String(c.active !== false) : 'true');
+  $('cl-err').textContent = '';
+  $('cl-delete').classList.toggle('hidden', !c);
+  go('classedit');
+}
+$('cl-active').addEventListener('click', ()=>{
+  $('cl-active').setAttribute('aria-checked', $('cl-active').getAttribute('aria-checked') !== 'true');
+});
+$('cl-save').addEventListener('click', ()=>{
+  const course = $('cl-course').value.trim();
+  if(!course){ $('cl-err').textContent = 'A course name is required.'; return; }
+  if(!clDays.size){ $('cl-err').textContent = 'Pick at least one weekday.'; return; }
+  const start = $('cl-start').value;
+  if(!start){ $('cl-err').textContent = 'A start time is required.'; return; }
+  const ts = $('cl-termstart').value, te = $('cl-termend').value;
+  if(ts && te && te < ts){ $('cl-err').textContent = 'The term end is before the term start.'; return; }
+  const data = { childId:$('cl-child').value, course, teacher:$('cl-teacher').value.trim(), room:$('cl-room').value.trim(),
+    period:$('cl-period').value.trim(), weekdays:Array.from(clDays), start, end:$('cl-end').value,
+    termStart:ts, termEnd:te, remindMin:parseInt($('cl-remind').value, 10) || 0, notes:$('cl-notes').value.trim(),
+    active:$('cl-active').getAttribute('aria-checked') === 'true' };
+  const isNew = !editClassId;
+  if(editClassId){ Object.assign(S.classes.find(x=>x.id === editClassId), data); toast('Class saved'); }
+  else { S.classes.push(Object.assign({ id:uid() }, data)); toast('Class added'); }
+  save(); syncClassReminders(isNew ? 'add' : 'edit'); back();
+  if(isNew) reviewSuccess();
+});
+$('cl-delete').addEventListener('click', ()=>{
+  if(!confirm('Delete this class? Its reminders stop.')) return;
+  S.classes = S.classes.filter(x=>x.id !== editClassId);
+  save(); syncClassReminders('delete'); back(); toast('Class deleted');
+});
+$('btn-add-class').addEventListener('click', ()=>openClassEditor(null));
+$('btn-notif-perm').addEventListener('click', ()=>{
+  if(window.NotificationBridge && NotificationBridge.requestNotificationPermission){
+    try{ NotificationBridge.requestNotificationPermission(); }catch(e){}
+    setTimeout(()=>{ if(curView() === 'timetable') renderTimetable(); }, 600);
+  }
+});
+/* ---------- Review prompt \u2014 FLEET STANDARD GATE (2026-12-07) ----------
+   Fires only from a core-action success hook (homework completed, a
+   ritual day completed, a first class added), only once the core action
+   has completed 3 times (persisted count), at most once per 30 days,
+   2 shows lifetime maximum, never while the Pro view is showing, never
+   on launch, never after an error. */
+const RV_COUNT = 'schoolonce_review_count', RV_LAST = 'schoolonce_review_last', RV_SHOWN = 'schoolonce_review_shown';
+function reviewState(){
+  try{ return { count:parseInt(localStorage.getItem(RV_COUNT) || '0', 10) || 0,
+    shown:parseInt(localStorage.getItem(RV_SHOWN) || '0', 10) || 0,
+    last:parseInt(localStorage.getItem(RV_LAST) || '0', 10) || 0 }; }
+  catch(e){ return { count:0, shown:0, last:0 }; }
+}
+window.__reviewState = reviewState;
+function reviewEligible(){
+  if(curView() === 'pro') return false;
+  const st = reviewState();
+  if(st.count < 3) return false;
+  if(st.shown >= 2) return false;
+  if(st.last && Date.now() - st.last < 30 * 24 * 3600 * 1000) return false;
+  return true;
+}
+function reviewSuccess(){
+  try{ localStorage.setItem(RV_COUNT, String(reviewState().count + 1)); }catch(e){}
+  if(!reviewEligible()) return;
+  if(!(window.ReviewBridge && ReviewBridge.requestReview)) return;
+  try{ const st = reviewState();
+    localStorage.setItem(RV_LAST, String(Date.now()));
+    localStorage.setItem(RV_SHOWN, String(st.shown + 1)); }catch(e){}
+  try{ ReviewBridge.requestReview(); }catch(e){}
+}
+window.__onReviewResult = function(apiShown){};
+window.__onNotificationPermission = function(granted){ if(curView() === 'timetable') renderTimetable(); };
+window.__onNativeResume = function(){ syncClassReminders('resume'); if(curView() === 'timetable') renderTimetable(); };
+function initTimetableV11(){ syncClassReminders('init'); }
+</script>
+<script>
+'use strict';
+/* ================= RITUALS ================= */
+function ritualChecks(r, ds){ return (r.checks && r.checks[ds]) || {}; }
+function ritualDone(r, ds){
+  if(!(r.items || []).length) return false;
+  const ck = ritualChecks(r, ds);
+  return r.items.every((_, i)=>ck[i]);
+}
+function ritualStreak(r){
+  /* recompute from the done-dates record (never trust the stored counter) */
+  const done = new Set((r.doneDates || []).filter(ds=>ritualDone(r, ds) || true));
+  /* doneDates is the authoritative record of completed days */
+  const days = new Set(r.doneDates || []);
+  let streak = 0; let d = todayStr();
+  if(!days.has(d)) d = addDays(d, -1);
+  while(days.has(d)){ streak++; d = addDays(d, -1); }
+  return streak;
+}
+function renderRituals(){
+  const w = $('rit-list');
+  if(!S.rituals.length){ w.innerHTML = '<div class="empty"><b>No rituals yet</b>Start with a simple one \u2014 a morning backpack check takes two minutes.</div>'; return; }
+  w.innerHTML = S.rituals.map(r=>{
+    const done = (r.doneDates || []).includes(todayStr());
+    return '<button class="row" data-rit="' + r.id + '"><div class="grow"><h4>' + esc(r.name) + '</h4>' +
+      '<div class="meta">' + esc(r.timeOfDay) + ' \u00b7 ' + esc(r.frequency) + (r.childId ? ' \u00b7 ' + esc(childName(r.childId)) : ' \u00b7 Whole family') +
+      (r.active ? '' : ' \u00b7 paused') + '</div></div>' +
+      '<span class="badge ' + (done ? 'done' : 'warn') + '">' + (done ? 'Done today' : 'Streak ' + ritualStreak(r)) + '</span></button>';
+  }).join('');
+  w.querySelectorAll('[data-rit]').forEach(b=>b.addEventListener('click', ()=>openRitual(b.dataset.rit)));
+}
+let curRitualId = null;
+function openRitual(id){ curRitualId = id; go('ritual'); }
+function renderRitual(){
+  const r = S.rituals.find(x=>x.id === curRitualId);
+  const w = $('ritual-detail');
+  if(!r){ w.innerHTML = '<div class="empty"><b>Ritual not found</b>It may have been deleted.</div>'; return; }
+  const t = todayStr();
+  const ck = ritualChecks(r, t);
+  const done = (r.doneDates || []).includes(t);
+  let h = '<h2 style="font-size:var(--fs-title)">' + esc(r.name) + '</h2>' +
+    (r.description ? '<p class="small">' + esc(r.description) + '</p>' : '') +
+    '<div class="card"><h3>Today \u00b7 ' + esc(r.timeOfDay) + '</h3>';
+  h += r.items.map((it, i)=>
+    '<button class="check" data-ck="' + i + '" aria-checked="' + (ck[i] ? 'true' : 'false') + '">' +
+    '<span class="box">' + (ck[i] ? '\u2713' : '') + '</span><span class="grow">' + esc(it) + '</span></button>').join('');
+  h += '<p class="small" style="margin-top:8px">' + (done ? 'Complete today \u2014 the streak grows.' : 'Tick every item to complete today.') + '</p></div>';
+  h += '<div class="card"><h3>Streak</h3><p>Current streak: <b style="color:var(--on-surface)">' + ritualStreak(r) +
+    ' day' + (ritualStreak(r) === 1 ? '' : 's') + '</b> \u00b7 Best: <b style="color:var(--on-surface)">' + Math.max(r.best || 0, ritualStreak(r)) + '</b>' +
+    ' \u00b7 ' + esc(r.frequency) + (r.active ? '' : ' \u00b7 paused') + '</p>' +
+    '<div class="chiprow"><button class="btn sm" id="rit-edit">Edit ritual</button>' +
+    '<button class="btn sm" id="rit-toggle">' + (r.active ? 'Pause' : 'Resume') + '</button></div></div>';
+  w.innerHTML = h;
+  w.querySelectorAll('[data-ck]').forEach(b=>b.addEventListener('click', ()=>{
+    const i = +b.dataset.ck;
+    if(!r.checks) r.checks = {};
+    if(!r.checks[t]) r.checks[t] = {};
+    r.checks[t][i] = !r.checks[t][i];
+    const nowDone = ritualDone(r, t);
+    const set = new Set(r.doneDates || []);
+    if(nowDone) set.add(t); else set.delete(t);
+    r.doneDates = Array.from(set).sort();
+    r.streak = ritualStreak(r);
+    r.best = Math.max(r.best || 0, r.streak);
+    save(); renderRitual();
+    if(nowDone){ toast('Ritual complete \u2014 streak ' + r.streak); reviewSuccess(); }
+  }));
+  $('rit-edit').addEventListener('click', ()=>openRitualEditor(r.id));
+  $('rit-toggle').addEventListener('click', ()=>{ r.active = !r.active; save(); renderRitual(); });
+}
+/* ================= INSIGHTS ================= */
+function derivedInsights(){
+  const out = [];
+  const t = todayStr();
+  const overdue = openAssignments().filter(a=>a.due < t);
+  if(overdue.length) out.push({ dyn:true, type:'suggestion', title:'Overdue homework needs a plan',
+    description: overdue.length + ' assignment' + (overdue.length === 1 ? ' is' : 's are') + ' past due (' +
+      overdue.map(a=>a.title).slice(0,3).join(', ') + '). A short sit-down tonight to re-date or finish them beats a surprise at report-card time.' });
+  const dueSoon = openAssignments().filter(a=>a.due >= t && a.due <= addDays(t, 2));
+  if(dueSoon.length >= 3) out.push({ dyn:true, type:'observation', title:'A heavy two days ahead',
+    description: dueSoon.length + ' assignments land in the next two days. Starting the longest one tonight spreads the load.' });
+  const toBuy = S.supplies.filter(si=>supplyStatus(si) !== 'purchased');
+  if(toBuy.length) out.push({ dyn:true, type:'observation', title:'Supplies still to buy',
+    description: toBuy.length + ' item' + (toBuy.length === 1 ? '' : 's') + ' on the list are not fully bought yet (' +
+      toBuy.map(si=>si.name).slice(0,3).join(', ') + '). The Supplies tab shows the estimated cost of the rest.' });
+  const doneCount = S.assignments.filter(a=>a.status === 'completed').length;
+  if(doneCount >= 5) out.push({ dyn:true, type:'celebration', title: doneCount + ' assignments completed',
+    description: 'That is real momentum. The completed list on the Homework tab is the proof \u2014 worth showing the kids.' });
+  return out;
+}
+function renderInsights(){
+  const w = $('ins-list');
+  const dyn = derivedInsights().map((d, i)=>Object.assign({ id:'dyn' + i }, d));
+  const all = S.insights.concat(dyn);
+  if(!all.length){ w.innerHTML = '<div class="empty"><b>No insights yet</b>As homework, supplies and rituals build up, patterns will appear here.</div>'; return; }
+  w.innerHTML = all.map(ins=>{
+    const tag = ins.type === 'celebration' ? 'Celebration' : ins.type === 'suggestion' ? 'Suggestion' : 'Observation';
+    return '<div class="card"><h3>' + esc(ins.title) + ' <span class="badge">' + tag + '</span>' +
+      (ins.read ? ' <span class="badge done">Read</span>' : '') + '</h3><p>' + esc(ins.description) + '</p>' +
+      (ins.dyn ? '<p class="small">Live from your data, just now.</p>'
+        : '<div class="chiprow"><button class="btn sm" data-insread="' + ins.id + '">' + (ins.read ? 'Mark unread' : 'Mark read') + '</button>' +
+          '<button class="btn sm danger" data-insdel="' + ins.id + '">Delete</button></div>') + '</div>';
+  }).join('');
+  w.querySelectorAll('[data-insread]').forEach(b=>b.addEventListener('click', ()=>{
+    const ins = S.insights.find(x=>x.id === b.dataset.insread); if(ins){ ins.read = !ins.read; save(); renderInsights(); } }));
+  w.querySelectorAll('[data-insdel]').forEach(b=>b.addEventListener('click', ()=>{
+    S.insights = S.insights.filter(x=>x.id !== b.dataset.insdel); save(); renderInsights(); toast('Insight deleted'); }));
+}
+/* ================= TEMPLATES ================= */
+function renderTemplates(){
+  const w = $('tmpl-list');
+  w.innerHTML = TEMPLATES.map(tp=>
+    '<button class="row" data-tp="' + tp.id + '"><div class="grow"><h4>' + esc(tp.name) + '</h4>' +
+    '<div class="meta">' + esc(tp.category) + ' \u00b7 by ' + esc(tp.author) + '</div>' +
+    '<div class="meta">\u2605 ' + tp.rating + ' \u00b7 ' + tp.downloads + ' families used it</div></div><span aria-hidden="true">\u203a</span></button>').join('');
+  w.querySelectorAll('[data-tp]').forEach(b=>b.addEventListener('click', ()=>openTemplate(b.dataset.tp)));
+}
+let curTemplateId = null;
+function openTemplate(id){ curTemplateId = id; go('template'); }
+function renderTemplate(){
+  const tp = TEMPLATES.find(x=>x.id === curTemplateId);
+  const w = $('tmpl-detail');
+  if(!tp){ w.innerHTML = '<div class="empty"><b>Template not found</b></div>'; return; }
+  let h = '<h2 style="font-size:var(--fs-title)">' + esc(tp.name) + '</h2>' +
+    '<p class="small">' + esc(tp.category) + ' \u00b7 by ' + esc(tp.author) + ' \u00b7 \u2605 ' + tp.rating + ' \u00b7 ' + tp.downloads + ' families</p>' +
+    '<p>' + esc(tp.desc) + '</p><div class="card"><h3>What is inside</h3>';
+  if(tp.supplies) tp.supplies.forEach(si=>{ h += '<p>\u2022 ' + esc(si.name) + ' \u00d7 ' + si.qtyNeed + (si.notes ? ' \u2014 ' + esc(si.notes) : '') + '</p>'; });
+  if(tp.assignments) tp.assignments.forEach(a=>{ h += '<p>\u2022 ' + esc(a.title) + ' (' + esc(a.subject) + ', ~' + a.estMin + ' min)</p>'; });
+  if(tp.ritual){ h += '<p>\u2022 ' + esc(tp.ritual.name) + ' \u2014 ' + esc(tp.ritual.timeOfDay) + ', ' + esc(tp.ritual.frequency) + '</p>';
+    tp.ritual.items.forEach(it=>{ h += '<p style="margin-left:14px">\u2013 ' + esc(it) + '</p>'; }); }
+  h += '</div>';
+  if(S.children.length){
+    h += '<div class="field"><label for="tp-child">Add it for</label><select id="tp-child">' +
+      S.children.map(c=>'<option value="' + c.id + '">' + esc(c.name) + '</option>').join('') +
+      '<option value="">Whole family / no child</option></select></div>';
+  } else h += '<p class="small">Add a child first if this template should belong to someone.</p>';
+  h += '<button class="btn primary block" id="tp-use">Use this template</button>';
+  w.innerHTML = h;
+  $('tp-use').addEventListener('click', ()=>{
+    const sel = $('tp-child'); const childId = sel ? sel.value : '';
+    const t = todayStr(); let n = 0;
+    if(tp.supplies) tp.supplies.forEach(si=>{ S.supplies.push({ id:uid(), childId, name:si.name, category:si.category || 'other',
+      qtyNeed:si.qtyNeed || 1, qtyHave:0, price:null, notes:si.notes || '' }); n++; });
+    if(tp.assignments) tp.assignments.forEach(a=>{ S.assignments.push({ id:uid(), childId, title:a.title, subject:a.subject || 'Other',
+      description:'', due:addDays(t, 7), estMin:a.estMin || null, priority:a.priority || 'medium', status:'pending', pct:0, notes:'', source:'template' }); n++; });
+    if(tp.ritual){ S.rituals.push({ id:uid(), childId, name:tp.ritual.name, description:tp.desc, frequency:tp.ritual.frequency,
+      timeOfDay:tp.ritual.timeOfDay, items:tp.ritual.items.slice(), streak:0, best:0, active:true, doneDates:[], checks:{} }); n++; }
+    save(); toast('Template added \u2014 ' + n + ' item' + (n === 1 ? '' : 's') + ' in your data');
+    back();
+  });
+}
+/* ================= CHILD EDITOR ================= */
+let editChildId = null;
+function openChildEditor(id){
+  editChildId = id || null;
+  const c = id ? childById(id) : null;
+  $('ce-title').textContent = c ? 'Edit ' + c.name : 'Add a child';
+  $('ce-name').value = c ? c.name : '';
+  $('ce-grade').innerHTML = GRADES.map(g=>'<option' + (c && c.grade === g ? ' selected' : '') + '>' + g + '</option>').join('');
+  if(!c) $('ce-grade').value = '4th';
+  $('ce-school').value = c ? (c.school || '') : '';
+  $('ce-birth').value = c ? (c.birthdate || '') : '';
+  $('ce-color').innerHTML = Object.keys(COLORS).map(k=>'<option value="' + k + '"' + (c && c.color === k ? ' selected' : '') + '>' + k + '</option>').join('');
+  $('ce-learn').value = c ? (c.learningStyle || 'unknown') : 'unknown';
+  $('ce-study').value = c ? (c.studyTime || '') : '';
+  $('ce-hard').value = c && c.difficulty ? c.difficulty.join(', ') : '';
+  $('ce-err').textContent = '';
+  $('ce-delete').classList.toggle('hidden', !c);
+  go('childedit');
+}
+$('ce-save').addEventListener('click', ()=>{
+  const name = $('ce-name').value.trim();
+  if(!name){ $('ce-err').textContent = 'A name is required.'; return; }
+  const data = { name, grade:$('ce-grade').value, school:$('ce-school').value.trim(), birthdate:$('ce-birth').value || '',
+    color:$('ce-color').value, learningStyle:$('ce-learn').value, studyTime:$('ce-study').value,
+    difficulty:$('ce-hard').value.split(',').map(s=>s.trim()).filter(Boolean) };
+  if(editChildId){ Object.assign(childById(editChildId), data); toast('Profile saved'); }
+  else { S.children.push(Object.assign({ id:uid() }, data)); toast(name + ' added'); }
+  save(); back();
+});
+$('ce-delete').addEventListener('click', ()=>{
+  const c = childById(editChildId); if(!c) return;
+  if(!confirm('Delete ' + c.name + '? Their homework, events and supplies stay, but become unassigned.')) return;
+  S.children = S.children.filter(x=>x.id !== editChildId);
+  S.assignments.forEach(a=>{ if(a.childId === editChildId) a.childId = ''; });
+  S.events.forEach(e=>{ if(e.childId === editChildId) e.childId = ''; });
+  S.supplies.forEach(si=>{ if(si.childId === editChildId) si.childId = ''; });
+  S.rituals.forEach(r=>{ if(r.childId === editChildId) r.childId = ''; });
+  S.classes.forEach(c=>{ if(c.childId === editChildId) c.childId = ''; });
+  save(); back(); if(curView() === 'child') back();
+  toast('Child deleted');
+});
+/* ================= ASSIGNMENT EDITOR ================= */
+let editHwId = null, aePct = 0;
+function openAssignment(id){
+  editHwId = id || null;
+  const a = id ? S.assignments.find(x=>x.id === id) : null;
+  $('ae-title').textContent = a ? 'Edit homework' : 'Add homework';
+  $('ae-child').innerHTML = S.children.map(c=>'<option value="' + c.id + '"' + (a && a.childId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+  $('ae-name').value = a ? a.title : '';
+  $('ae-subject').value = a ? a.subject : 'Math';
+  $('ae-due').value = a ? a.due : addDays(todayStr(), 1);
+  $('ae-priority').value = a ? a.priority : 'medium';
+  $('ae-status').value = a ? a.status : 'pending';
+  aePct = a ? a.pct : 0; $('ae-pct-val').textContent = aePct + '%';
+  $('ae-est').value = a && a.estMin ? a.estMin : '';
+  $('ae-desc').value = a ? (a.description || '') : '';
+  $('ae-notes').value = a ? (a.notes || '') : '';
+  $('ae-err').textContent = '';
+  $('ae-delete').classList.toggle('hidden', !a);
+  go('assignment');
+}
+$('ae-pct-minus').addEventListener('click', ()=>{ aePct = Math.max(0, aePct - 25); $('ae-pct-val').textContent = aePct + '%'; });
+$('ae-pct-plus').addEventListener('click', ()=>{ aePct = Math.min(100, aePct + 25); $('ae-pct-val').textContent = aePct + '%'; });
+$('ae-save').addEventListener('click', ()=>{
+  const title = $('ae-name').value.trim();
+  if(!title){ $('ae-err').textContent = 'A title is required.'; return; }
+  const childId = $('ae-child').value;
+  if(!childId){ $('ae-err').textContent = 'Add a child first \u2014 homework needs an owner.'; return; }
+  const due = $('ae-due').value;
+  if(!due){ $('ae-err').textContent = 'A due date is required.'; return; }
+  let status = $('ae-status').value;
+  if(aePct >= 100) status = 'completed';
+  if(status === 'completed') aePct = 100;
+  if(status === 'pending' && aePct > 0) status = 'in_progress';
+  if(status === 'pending') aePct = 0;
+  if(status === 'in_progress' && aePct === 0) aePct = 25;
+  if(status === 'in_progress' && aePct === 100) aePct = 75;
+  const est = parseInt($('ae-est').value, 10);
+  const data = { childId, title, subject:$('ae-subject').value, due, priority:$('ae-priority').value, status, pct:aePct,
+    estMin:isNaN(est) ? null : est, description:$('ae-desc').value.trim(), notes:$('ae-notes').value.trim(), source:'manual' };
+  if(editHwId){ Object.assign(S.assignments.find(x=>x.id === editHwId), data); toast('Homework saved'); }
+  else { S.assignments.push(Object.assign({ id:uid() }, data)); toast('Homework added'); }
+  save(); back();
+  if(data.status === 'completed') reviewSuccess();
+});
+$('ae-delete').addEventListener('click', ()=>{
+  if(!confirm('Delete this assignment?')) return;
+  S.assignments = S.assignments.filter(x=>x.id !== editHwId);
+  save(); back(); toast('Assignment deleted');
+});
+/* ================= EVENT EDITOR ================= */
+let editEvId = null;
+function openEvent(id){
+  editEvId = id || null;
+  const e = id ? S.events.find(x=>x.id === id) : null;
+  $('ee-title').textContent = e ? 'Edit event' : 'Add an event';
+  $('ee-name').value = e ? e.title : '';
+  $('ee-child').innerHTML = '<option value="">Whole family</option>' +
+    S.children.map(c=>'<option value="' + c.id + '"' + (e && e.childId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+  $('ee-type').value = e ? e.type : 'class';
+  $('ee-date').value = e ? e.date : todayStr();
+  $('ee-start').value = e ? (e.start || '') : '';
+  $('ee-end').value = e ? (e.end || '') : '';
+  $('ee-loc').value = e ? (e.location || '') : '';
+  $('ee-repeat').value = e ? e.recurring : 'none';
+  $('ee-remind').value = e ? String(e.reminderMin) : '15';
+  $('ee-desc').value = e ? (e.description || '') : '';
+  $('ee-err').textContent = '';
+  $('ee-delete').classList.toggle('hidden', !e);
+  go('event');
+}
+$('ee-save').addEventListener('click', ()=>{
+  const title = $('ee-name').value.trim();
+  if(!title){ $('ee-err').textContent = 'A title is required.'; return; }
+  const date = $('ee-date').value;
+  if(!date){ $('ee-err').textContent = 'A date is required.'; return; }
+  const data = { childId:$('ee-child').value, title, type:$('ee-type').value, date, start:$('ee-start').value,
+    end:$('ee-end').value, location:$('ee-loc').value.trim(), recurring:$('ee-repeat').value,
+    reminderMin:parseInt($('ee-remind').value, 10), description:$('ee-desc').value.trim() };
+  if(editEvId){ Object.assign(S.events.find(x=>x.id === editEvId), data); toast('Event saved'); }
+  else { S.events.push(Object.assign({ id:uid() }, data)); toast('Event added'); }
+  save(); back();
+});
+$('ee-delete').addEventListener('click', ()=>{
+  if(!confirm('Delete this event?')) return;
+  S.events = S.events.filter(x=>x.id !== editEvId);
+  save(); back(); toast('Event deleted');
+});
+/* ================= SUPPLY EDITOR ================= */
+let editSupId = null, seNeed = 1, seHave = 0;
+function openSupply(id){
+  editSupId = id || null;
+  const si = id ? S.supplies.find(x=>x.id === id) : null;
+  $('se-title').textContent = si ? 'Edit supply' : 'Add a supply';
+  $('se-name').value = si ? si.name : '';
+  $('se-cat').value = si ? si.category : 'notebooks';
+  $('se-child').innerHTML = '<option value="">Family (shared)</option>' +
+    S.children.map(c=>'<option value="' + c.id + '"' + (si && si.childId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+  seNeed = si ? si.qtyNeed : 1; seHave = si ? si.qtyHave : 0;
+  $('se-need-val').textContent = seNeed; $('se-have-val').textContent = seHave;
+  $('se-price').value = si && si.price != null ? si.price : '';
+  $('se-notes').value = si ? (si.notes || '') : '';
+  $('se-err').textContent = '';
+  $('se-delete').classList.toggle('hidden', !si);
+  go('supply');
+}
+$('se-need-minus').addEventListener('click', ()=>{ seNeed = Math.max(1, seNeed - 1); $('se-need-val').textContent = seNeed; });
+$('se-need-plus').addEventListener('click', ()=>{ seNeed = Math.min(99, seNeed + 1); $('se-need-val').textContent = seNeed; });
+$('se-have-minus').addEventListener('click', ()=>{ seHave = Math.max(0, seHave - 1); $('se-have-val').textContent = seHave; });
+$('se-have-plus').addEventListener('click', ()=>{ seHave = Math.min(99, seHave + 1); $('se-have-val').textContent = seHave; });
+$('se-save').addEventListener('click', ()=>{
+  const name = $('se-name').value.trim();
+  if(!name){ $('se-err').textContent = 'An item name is required.'; return; }
+  const price = parseFloat($('se-price').value);
+  const data = { childId:$('se-child').value, name, category:$('se-cat').value, qtyNeed:seNeed,
+    qtyHave:Math.min(seHave, seNeed), price:isNaN(price) ? null : price, notes:$('se-notes').value.trim() };
+  if(editSupId){ Object.assign(S.supplies.find(x=>x.id === editSupId), data); toast('Supply saved'); }
+  else { S.supplies.push(Object.assign({ id:uid() }, data)); toast('Supply added'); }
+  save(); back();
+});
+$('se-delete').addEventListener('click', ()=>{
+  if(!confirm('Delete this item?')) return;
+  S.supplies = S.supplies.filter(x=>x.id !== editSupId);
+  save(); back(); toast('Item deleted');
+});
+/* ================= RITUAL EDITOR ================= */
+let editRitId = null;
+function openRitualEditor(id){
+  editRitId = id || null;
+  const r = id ? S.rituals.find(x=>x.id === id) : null;
+  $('re-title').textContent = r ? 'Edit ritual' : 'Add a ritual';
+  $('re-name').value = r ? r.name : '';
+  $('re-child').innerHTML = '<option value="">Whole family</option>' +
+    S.children.map(c=>'<option value="' + c.id + '"' + (r && r.childId === c.id ? ' selected' : '') + '>' + esc(c.name) + '</option>').join('');
+  $('re-freq').value = r ? r.frequency : 'daily';
+  $('re-tod').value = r ? r.timeOfDay : 'morning';
+  $('re-desc').value = r ? (r.description || '') : '';
+  $('re-items').value = r ? r.items.join('\n') : '';
+  $('re-active').setAttribute('aria-checked', r ? String(r.active) : 'true');
+  $('re-err').textContent = '';
+  $('re-delete').classList.toggle('hidden', !r);
+  go('ritualedit');
+}
+$('re-active').addEventListener('click', ()=>{
+  $('re-active').setAttribute('aria-checked', $('re-active').getAttribute('aria-checked') !== 'true');
+});
+$('re-save').addEventListener('click', ()=>{
+  const name = $('re-name').value.trim();
+  if(!name){ $('re-err').textContent = 'A name is required.'; return; }
+  const items = $('re-items').value.split('\n').map(s=>s.trim()).filter(Boolean);
+  if(!items.length){ $('re-err').textContent = 'Add at least one checklist item.'; return; }
+  const data = { childId:$('re-child').value, name, frequency:$('re-freq').value, timeOfDay:$('re-tod').value,
+    description:$('re-desc').value.trim(), items, active:$('re-active').getAttribute('aria-checked') === 'true' };
+  if(editRitId){ const r = S.rituals.find(x=>x.id === editRitId); Object.assign(r, data); toast('Ritual saved'); }
+  else { S.rituals.push(Object.assign({ id:uid(), streak:0, best:0, doneDates:[], checks:{} }, data)); toast('Ritual added'); }
+  save(); back();
+});
+$('re-delete').addEventListener('click', ()=>{
+  if(!confirm('Delete this ritual? Its streak history goes with it.')) return;
+  S.rituals = S.rituals.filter(x=>x.id !== editRitId);
+  save(); back(); if(curView() === 'ritual') back();
+  toast('Ritual deleted');
+});
+/* ================= wiring ================= */
+$('btn-add-child').addEventListener('click', ()=>{
+  if(!isPro && S.children.length >= FREE_MAX_CHILDREN){ gatePro('Unlimited children'); return; }
+  openChildEditor(null);
+});
+$('btn-add-hw').addEventListener('click', ()=>{
+  if(!S.children.length){ toast('Add a child first \u2014 homework needs an owner'); tabTo('children'); return; }
+  openAssignment(null);
+});
+$('btn-add-event').addEventListener('click', ()=>openEvent(null));
+$('btn-timetable').addEventListener('click', ()=>go('timetable'));
+$('row-timetable').addEventListener('click', ()=>go('timetable'));
+$('btn-add-supply').addEventListener('click', ()=>openSupply(null));
+$('btn-add-ritual').addEventListener('click', ()=>{ if(gatePro('Rituals')) openRitualEditor(null); });
+$('row-supplies').addEventListener('click', ()=>go('supplies'));
+$('row-rituals').addEventListener('click', ()=>{ if(gatePro('Rituals')) go('rituals'); });
+$('row-insights').addEventListener('click', ()=>{ if(gatePro('Insights')) go('insights'); });
+$('row-templates').addEventListener('click', ()=>{ if(gatePro('Templates')) go('templates'); });
+$('row-pro').addEventListener('click', ()=>go('pro'));
+$('row-guide').addEventListener('click', ()=>go('guide'));
+$('fam-save').addEventListener('click', ()=>{
+  const n = $('fam-name').value.trim(); if(!n){ toast('Family name cannot be empty'); return; }
+  S.family.name = n; save(); renderMore(); toast('Family name saved');
+});
+function applyTheme(){ document.documentElement.classList.toggle('light', S.theme === 'light'); }
+$('tg-theme').addEventListener('click', ()=>{
+  S.theme = S.theme === 'light' ? 'dark' : 'light';
+  save(); applyTheme(); $('tg-theme').setAttribute('aria-checked', S.theme === 'light');
+});
+$('btn-fresh').addEventListener('click', ()=>{
+  if(!confirm('Start fresh? Everything in this family is cleared and you begin empty. Pro stays as it is.')) return;
+  S = defState(); save(); resetReminderBaseline(); tabTo('home'); toast('Fresh start \u2014 your family begins empty');
+});
+$('btn-erase').addEventListener('click', ()=>{
+  if(!confirm('Erase everything on this phone? This cannot be undone.')) return;
+  try{ [LS, LSPRO].forEach(k=>localStorage.removeItem(k)); }catch(e){}
+  S = seedDemo(); save(); refreshEntitlement(); applyTheme(); resetReminderBaseline(); tabTo('home');
+  toast('Erased \u2014 back to the sample family');
+});
+/* ================= billing ================= */
+let wasOwned = false;
+window.__onBilling = function(json){
+  try{
+    const st = JSON.parse(json);
+    if(st && typeof st.owned === 'boolean'){
+      try{ localStorage.setItem(LSPRO, st.owned ? '1' : '0'); }catch(e){}
+      refreshEntitlement();
+      if(st.owned && !wasOwned) toast('Pro unlocked \u2014 thank you');
+      wasOwned = st.owned;
+    }
+  }catch(e){}
+};
+$('btn-buy').addEventListener('click', ()=>{
+  $('buy-status').textContent = '';
+  if(window.BillingBridge && BillingBridge.buy){ BillingBridge.buy(); return; }
+  $('buy-status').textContent = 'Purchases run through the App Store inside the app.';
+});
+$('btn-restore').addEventListener('click', ()=>{
+  if(window.BillingBridge && BillingBridge.restore){ BillingBridge.restore(); toast('Checking your purchases\u2026'); return; }
+  $('buy-status').textContent = 'Restore runs through the App Store inside the app.';
+});
+/* ================= backup / restore (Pro) ================= */
+$('btn-export').addEventListener('click', ()=>{
+  if(!gatePro('Backup')) return;
+  const payload = JSON.stringify({ app:'schoolonce', version:1, exported:new Date().toISOString(), state:S }, null, 2);
+  const fname = 'schoolonce-backup-' + todayStr() + '.json';
+  if(window.AndroidBridge && AndroidBridge.saveTextFile){ AndroidBridge.saveTextFile(fname, payload); toast('Backup saved to Downloads'); return; }
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([payload], { type:'application/json' }));
+  a.download = fname; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href), 4000);
+  $('backup-status').textContent = 'Backup downloaded.';
+});
+$('btn-import').addEventListener('click', ()=>{ if(gatePro('Backup')) $('file-import').click(); });
+$('file-import').addEventListener('change', ev=>{
+  const f = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if(!f) return;
+  const rd = new FileReader();
+  rd.onload = ()=>{
+    try{
+      const obj = JSON.parse(String(rd.result));
+      if(!obj || obj.app !== 'schoolonce' || !obj.state) throw new Error('not a SchoolOnce backup');
+      const st = norm(obj.state);
+      if(!st.family || typeof st.family.name !== 'string') throw new Error('backup is missing its family');
+      S = st; save(); applyTheme(); tabTo('home');
+      $('backup-status').textContent = 'Backup restored.';
+      toast('Backup restored');
+    }catch(e){ $('backup-status').textContent = 'That file is not a valid SchoolOnce backup.'; }
+  };
+  rd.readAsText(f);
+});
+/* ================= init ================= */
+load();
+applyTheme();
+refreshEntitlement();
+show();
+initTimetableV11();
+</script>
+</body>
+</html>
